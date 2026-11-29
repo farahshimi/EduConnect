@@ -1,0 +1,218 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Évaluation</span>
+      <h1>Résultats</h1>
+      <p>
+        @if (auth.isStaff()) {
+          Saisissez les notes, modifiez-les avant publication, puis publiez les résultats.
+          Un résultat publié ne peut plus être modifié.
+        } @else {
+          Vos notes publiées, classées par examen.
+        }
+      </p>
+    </div>
+    @if (auth.isStaff()) {
+      <a class="btn btn-ghost" routerLink="/examens">Voir les examens</a>
+    }
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+
+  @if (auth.isStaff()) {
+    <section class="card card-pad">
+      <div class="section-head">
+        <div>
+          <h2>Sélection de l'examen</h2>
+          <p class="muted">Les notes sont rattachées à un examen et à un étudiant.</p>
+        </div>
+        @if (examenSelectionne() !== null) {
+          <button class="btn btn-ghost btn-sm" type="button" (click)="chargerEtudiantResultats()">Charger les résultats</button>
+        }
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="examen">Examen</label>
+          <select id="examen" class="select" [value]="examenSelectionne() ?? ''" (change)="selectionnerExamen($event)">
+            <option value="">— Choisir un examen —</option>
+            @for (examen of examens(); track examen.idExamen) {
+              <option [value]="examen.idExamen">
+                {{ examen.matiere }} · {{ examen.classe }} · {{ examen.dateExamen }}
+              </option>
+            }
+          </select>
+        </div>
+      </div>
+    </section>
+
+    @if (examenSelectionne() !== null) {
+      <section class="card card-pad">
+        <div class="section-head">
+          <div>
+            <h2>{{ editingId() === null ? 'Saisir une note' : 'Modifier une note' }}</h2>
+            @if (editingId() !== null) {
+              <p class="muted">Résultat #{{ editingId() }} — l'étudiant est verrouillé.</p>
+            } @else {
+              <p class="muted">Note entre 0 et 20. Un seul résultat par étudiant et par examen.</p>
+            }
+          </div>
+          @if (editingId() !== null) {
+            <button class="btn btn-ghost btn-sm" type="button" (click)="annulerEdition()">Annuler la modification</button>
+          }
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="soumettreNote()" class="form-grid">
+          <div class="field">
+            <label for="etudiantId">Identifiant étudiant</label>
+            <input id="etudiantId" class="input" formControlName="etudiantId" inputmode="numeric" [readonly]="editingId() !== null" />
+            @if (form.controls.etudiantId.touched && form.controls.etudiantId.invalid) {
+              <span class="field-error">Identifiant numérique requis.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="note">Note / 20</label>
+            <input id="note" class="input" type="number" min="0" max="20" step="0.25" formControlName="note" />
+            @if (form.controls.note.touched && form.controls.note.invalid) {
+              <span class="field-error">La note doit être comprise entre 0 et 20.</span>
+            }
+          </div>
+          <div class="field submit-field">
+            <button class="btn btn-primary" type="submit" [disabled]="saving()">
+              @if (saving()) { <span class="spinner spinner-sm"></span> }
+              {{ editingId() === null ? 'Enregistrer la note' : 'Mettre à jour' }}
+            </button>
+            <button class="btn btn-ghost" type="button" (click)="chargerEtudiantResultats()" [disabled]="loading()">
+              Afficher les résultats
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="section-head card-pad">
+          <div>
+            <h2>Notes de l'examen</h2>
+            <p class="muted">{{ resultatsAffiches().length }} résultat(s)</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" (click)="chargerEtudiantResultats()">Actualiser</button>
+        </div>
+
+        @if (loading()) {
+          <div class="loading-block"><span class="spinner"></span><span>Chargement…</span></div>
+        } @else if (resultatsAffiches().length === 0) {
+          <div class="empty">
+            <strong>Aucune note</strong>
+            <span>Saisissez la première note de cet examen.</span>
+          </div>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Étudiant</th>
+                  <th>Note</th>
+                  <th>Statut</th>
+                  <th>Publication</th>
+                  <th class="right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (resultat of resultatsAffiches(); track resultat.idResultat) {
+                  <tr>
+                    <td><strong>#{{ resultat.etudiantId }}</strong></td>
+                    <td>
+                      <span class="note" [class.note-ok]="resultat.note >= 10" [class.note-ko]="resultat.note < 10">
+                        {{ resultat.note | number: '1.2-2' }}
+                      </span>
+                    </td>
+                    <td><span class="badge" [class]="statutClass(resultat.statutPublication)">{{ resultat.statutPublication }}</span></td>
+                    <td class="mono">{{ resultat.datePublication ? (resultat.datePublication | date: 'dd/MM/yyyy') : '—' }}</td>
+                    <td>
+                      <div class="table-actions right">
+                        @if (resultat.statutPublication === 'NON_PUBLIE') {
+                          <button class="btn btn-ghost btn-sm" type="button" (click)="editer(resultat)">Modifier</button>
+                          <button class="btn btn-success btn-sm" type="button" (click)="publier(resultat)">Publier</button>
+                        } @else {
+                          <span class="muted small">Verrouillé</span>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    } @else {
+      <div class="empty card">
+        <strong>Sélectionnez un examen</strong>
+        <span>Choisissez un examen pour afficher et saisir ses résultats.</span>
+      </div>
+    }
+  } @else {
+    <section class="stats-grid">
+      <article class="stat-card">
+        <span class="stat-label">Résultats publiés</span>
+        <strong class="stat-value">{{ resultats().length }}</strong>
+        <span class="stat-hint">Notes visibles</span>
+      </article>
+      <article class="stat-card accent">
+        <span class="stat-label">Moyenne</span>
+        <strong class="stat-value">{{ moyenneEtudiant() !== null ? (moyenneEtudiant() | number: '1.2-2') : '—' }}</strong>
+        <span class="stat-hint">Sur les notes publiées</span>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="section-head card-pad">
+        <div>
+          <h2>Mes notes</h2>
+          <p class="muted">Étudiant #{{ auth.etudiantId() }} · {{ auth.classe() }}</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" (click)="chargerResultatsEtudiant()">Actualiser</button>
+      </div>
+
+      @if (loading()) {
+        <div class="loading-block"><span class="spinner"></span><span>Chargement…</span></div>
+      } @else if (resultats().length === 0) {
+        <div class="empty">
+          <strong>Aucune note publiée</strong>
+          <span>Vos résultats apparaîtront après publication.</span>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Matière</th>
+                <th>Date</th>
+                <th>Classe</th>
+                <th>Note</th>
+                <th>Publication</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (resultat of resultats(); track resultat.idResultat) {
+                <tr>
+                  <td><strong>{{ resultat.matiere }}</strong></td>
+                  <td class="mono">{{ resultat.dateExamen | date: 'dd/MM/yyyy' }}</td>
+                  <td><span class="chip">{{ resultat.classe }}</span></td>
+                  <td>
+                    <span class="note" [class.note-ok]="resultat.note >= 10" [class.note-ko]="resultat.note < 10">
+                      {{ resultat.note | number: '1.2-2' }}
+                    </span>
+                  </td>
+                  <td class="mono">{{ resultat.datePublication | date: 'dd/MM/yyyy' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</div>

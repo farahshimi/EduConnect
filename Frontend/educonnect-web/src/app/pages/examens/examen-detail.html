@@ -1,0 +1,124 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Fiche examen</span>
+      <h1>{{ examen()?.matiere ?? 'Examen' }}</h1>
+      @if (examen()) {
+        <p>
+          {{ examen()!.classe }} · {{ examen()!.dateExamen | date: 'dd/MM/yyyy' }} ·
+          {{ examen()!.heureDebut.slice(0, 5) }} – {{ examen()!.heureFin.slice(0, 5) }}
+        </p>
+      }
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" routerLink="/examens">← Liste</a>
+      @if (auth.isStaff()) {
+        <a class="btn btn-primary" [routerLink]="['/examens', examenId, 'modifier']">Modifier</a>
+      }
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading-block">
+      <span class="spinner"></span>
+      <span>Chargement de la fiche…</span>
+    </div>
+  } @else if (examen()) {
+    <section class="card card-pad">
+      <div class="info-grid">
+        <div>
+          <span class="info-label">Matière</span>
+          <strong>{{ examen()!.matiere }}</strong>
+        </div>
+        <div>
+          <span class="info-label">Date</span>
+          <strong class="mono">{{ examen()!.dateExamen | date: 'fullDate' }}</strong>
+        </div>
+        <div>
+          <span class="info-label">Horaire</span>
+          <strong class="mono">{{ examen()!.heureDebut.slice(0, 5) }} – {{ examen()!.heureFin.slice(0, 5) }}</strong>
+        </div>
+        <div>
+          <span class="info-label">Durée</span>
+          <strong>{{ examen()!.dureeMinutes }} minutes</strong>
+        </div>
+        <div>
+          <span class="info-label">Salle</span>
+          <strong>{{ examen()!.salle }}</strong>
+        </div>
+        <div>
+          <span class="info-label">Classe</span>
+          <strong><span class="chip">{{ examen()!.classe }}</span></strong>
+        </div>
+        <div>
+          <span class="info-label">Type</span>
+          <strong><span class="badge" [class]="typeClass(examen()!.typeExamen)">{{ examen()!.typeExamen }}</span></strong>
+        </div>
+      </div>
+    </section>
+
+    @if (auth.isStaff() && statistiques()) {
+      <section class="stats-grid">
+        <article class="stat-card">
+          <span class="stat-label">Moyenne</span>
+          <strong class="stat-value">
+            {{ statistiques()!.moyenne != null ? (statistiques()!.moyenne | number: '1.2-2') : '—' }}
+          </strong>
+          <span class="stat-hint">Toutes les notes</span>
+        </article>
+        <article class="stat-card accent">
+          <span class="stat-label">Moyenne publiée</span>
+          <strong class="stat-value">
+            {{ statistiques()!.moyennePubliee != null ? (statistiques()!.moyennePubliee | number: '1.2-2') : '—' }}
+          </strong>
+          <span class="stat-hint">Notes publiées uniquement</span>
+        </article>
+        <article class="stat-card warning">
+          <span class="stat-label">Taux de réussite</span>
+          <strong class="stat-value">{{ (statistiques()!.tauxReussite ?? 0) | number: '1.0-2' }}%</strong>
+          <span class="stat-hint">{{ statistiques()!.nombreReussis }} réussi(s) / {{ statistiques()!.nombreResultatsPublies }} publié(s)</span>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Notes</span>
+          <strong class="stat-value">{{ statistiques()!.nombreResultats }}</strong>
+          <span class="stat-hint">
+            Min {{ statistiques()!.noteMin ?? '—' }} · Max {{ statistiques()!.noteMax ?? '—' }}
+          </span>
+        </article>
+      </section>
+    }
+
+    @if (!auth.isStaff()) {
+      <section class="card card-pad">
+        <div class="section-head">
+          <div>
+            <h2>Mon résultat</h2>
+            <p class="muted">Seules les notes publiées sont visibles.</p>
+          </div>
+          <a class="btn btn-ghost btn-sm" routerLink="/resultats">Tous mes résultats</a>
+        </div>
+
+        @if (monResultat(); as resultat) {
+          <div class="my-result">
+            <span class="note big" [class.note-ok]="resultat.note >= 10" [class.note-ko]="resultat.note < 10">
+              {{ resultat.note | number: '1.2-2' }}
+            </span>
+            <div>
+              <strong>{{ resultat.matiere }}</strong>
+              <p class="muted">Publié le {{ resultat.datePublication | date: 'dd/MM/yyyy' }}</p>
+            </div>
+          </div>
+        } @else {
+          <div class="empty">
+            <strong>Note non publiée</strong>
+            <span>Votre résultat apparaîtra ici après publication par l'enseignant.</span>
+          </div>
+        }
+      </section>
+    }
+  }
+</div>

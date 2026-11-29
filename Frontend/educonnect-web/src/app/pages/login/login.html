@@ -1,0 +1,119 @@
+<div class="login-page">
+  <section class="hero">
+    <div class="hero-brand">
+      <span class="brand-mark">EC</span>
+      <span>
+        <strong>EduConnect</strong>
+        <small>Exam Service · MS3</small>
+      </span>
+    </div>
+
+    <div class="hero-copy">
+      <span class="eyebrow">Microservice Examens</span>
+      <h1>Planifiez, notez et publiez les résultats en toute sécurité.</h1>
+      <p>
+        Une console unique pour les enseignants et les étudiants : gestion des salles,
+        saisie des notes, publication contrôlée et statistiques de réussite.
+      </p>
+    </div>
+
+    <ul class="features">
+      <li><span>01</span> Détection automatique des conflits de salle</li>
+      <li><span>02</span> Notes visibles uniquement après publication</li>
+      <li><span>03</span> Statistiques et taux de réussite en temps réel</li>
+    </ul>
+
+    <div class="hero-foot">
+      <span>JWT Keycloak</span>
+      <span>H2</span>
+      <span>RabbitMQ</span>
+      <span>OpenFeign</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-card">
+      <header>
+        <span class="eyebrow">Connexion</span>
+        <h2>Accéder à votre espace</h2>
+        <p class="muted">Choisissez un profil pour générer un jeton de démonstration.</p>
+      </header>
+
+      @if (environment.authMode === 'keycloak') {
+        <button class="btn btn-primary btn-block" type="button" [disabled]="loading()" (click)="loginKeycloak()">
+          @if (loading()) { <span class="spinner spinner-sm"></span> }
+          Se connecter avec Keycloak
+        </button>
+        <p class="muted small">
+          Le realm <strong>{{ environment.keycloak.realm }}</strong> et le client
+          <strong>{{ environment.keycloak.clientId }}</strong> sont utilisés.
+        </p>
+      } @else {
+        <div class="quick-accounts">
+          <button type="button" class="quick" (click)="useAccount('ENSEIGNANT', 'prof.dev')">
+            <strong>Enseignant</strong>
+            <small>prof.dev</small>
+          </button>
+          <button type="button" class="quick" (click)="useAccount('ADMIN', 'admin.dev')">
+            <strong>Administrateur</strong>
+            <small>admin.dev</small>
+          </button>
+          <button type="button" class="quick" (click)="useAccount('ETUDIANT', 'etudiant.dev', 10, 'GL3-A')">
+            <strong>Étudiant</strong>
+            <small>#10 · GL3-A</small>
+          </button>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" class="login-form">
+          <div class="field">
+            <label for="username">Identifiant</label>
+            <input id="username" class="input" formControlName="username" autocomplete="username" />
+            @if (form.controls.username.touched && form.controls.username.invalid) {
+              <span class="field-error">Identifiant requis (2 caractères minimum).</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="role">Rôle</label>
+            <select id="role" class="select" formControlName="role">
+              <option value="ENSEIGNANT">Enseignant</option>
+              <option value="ADMIN">Administrateur</option>
+              <option value="ETUDIANT">Étudiant</option>
+            </select>
+          </div>
+
+          @if (isStudentRole()) {
+            <div class="form-row">
+              <div class="field">
+                <label for="etudiantId">Identifiant étudiant</label>
+                <input id="etudiantId" class="input" formControlName="etudiantId" inputmode="numeric" />
+              </div>
+              <div class="field">
+                <label for="classe">Classe</label>
+                <input id="classe" class="input" formControlName="classe" placeholder="GL3-A" />
+              </div>
+            </div>
+            <p class="hint">
+              Ces valeurs sont ajoutées comme claims signés au jeton dev. Le backend ne fait
+              jamais confiance à un identifiant envoyé par le navigateur.
+            </p>
+          }
+
+          @if (error()) {
+            <div class="alert alert-error">{{ error() }}</div>
+          }
+
+          <button class="btn btn-primary btn-block" type="submit" [disabled]="loading()">
+            @if (loading()) { <span class="spinner spinner-sm"></span> }
+            Se connecter
+          </button>
+        </form>
+
+        <p class="muted small">
+          Mode développement : l'endpoint <code>/api/dev/token</code> n'existe que si le profil
+          Spring <code>dev</code> est actif.
+        </p>
+      }
+    </div>
+  </section>
+</div>

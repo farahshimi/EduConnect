@@ -1,0 +1,48 @@
+# ============================================================================
+# Profil de développement local - NE PAS UTILISER EN PRODUCTION
+#
+# Lancement :
+#   ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+#
+# Ce profil permet de démarrer le MS3 sans Keycloak ni Eureka.
+# Les jetons JWT de développement sont signés en HMAC (HS256) et peuvent être
+# générés via POST /api/dev/token (endpoint disponible uniquement en profil dev).
+# ============================================================================
+spring:
+  jpa:
+    show-sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false
+
+educonnect:
+  security:
+    mode: dev
+    jwt:
+      secret: ${JWT_DEV_SECRET:educonnect-dev-secret-key-change-me-32-bytes-minimum}
+    dev-token-enabled: true
+    h2-console-permit: true
+  student-service:
+    url: ${STUDENT_SERVICE_URL:http://localhost:8082}
+    verify-class: ${STUDENT_VERIFY_CLASS:true}
+  rabbitmq:
+    enabled: ${RABBITMQ_ENABLED:true}
+  seed:
+    enabled: ${EXAM_SEED_ENABLED:false}
+
+management:
+  health:
+    rabbit:
+      enabled: false
+
+logging:
+  level:
+    tn.esprit.educonnect.examservice: DEBUG
+    org.hibernate.SQL: DEBUG

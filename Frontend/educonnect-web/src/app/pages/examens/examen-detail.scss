@@ -1,0 +1,66 @@
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 0.45rem;
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1.1rem;
+}
+
+.info-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.info-label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.note {
+  display: inline-grid;
+  place-items: center;
+  min-width: 54px;
+  padding: 0.3rem 0.5rem;
+  border-radius: 9px;
+  background: var(--surface-muted);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.note.big {
+  min-width: 86px;
+  padding: 0.8rem;
+  font-size: 1.6rem;
+}
+
+.note-ok {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.note-ko {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.my-result {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.small {
+  font-size: 0.78rem;
+}

@@ -1,0 +1,70 @@
+<div class="app-shell" [class.nav-open]="navOpen()">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/dashboard" (click)="closeNav()">
+      <span class="brand-mark">EC</span>
+      <span class="brand-text">
+        <strong>EduConnect</strong>
+        <small>Exam Service · MS3</small>
+      </span>
+    </a>
+
+    <nav class="nav">
+      @for (item of navItems(); track item.path) {
+        <a
+          class="nav-link"
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+          (click)="closeNav()"
+        >
+          <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-foot">
+      <span class="sidebar-label">Session</span>
+      <span class="sidebar-value">{{ auth.username() }}</span>
+      <span class="sidebar-role">{{ roleLabel() }}</span>
+      @if (auth.isStudent()) {
+        <span class="sidebar-role">Étudiant #{{ auth.etudiantId() }} · {{ auth.classe() }}</span>
+      }
+    </div>
+  </aside>
+
+  <button class="backdrop" type="button" aria-label="Fermer le menu" (click)="closeNav()"></button>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" type="button" aria-label="Ouvrir le menu" (click)="toggleNav()">
+        ☰
+      </button>
+      <div class="topbar-title">
+        <strong>Gestion des examens</strong>
+        <span>Planification, notes et indicateurs</span>
+      </div>
+      <div class="user">
+        <span class="avatar">{{ initials() }}</span>
+        <div class="user-text">
+          <strong>{{ auth.username() }}</strong>
+          <small>{{ roleLabel() }}</small>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" (click)="logout()">Déconnexion</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+
+  <div class="toast-container">
+    @for (toast of notifications.toasts(); track toast.id) {
+      <div class="toast" [class.success]="toast.kind === 'success'" [class.error]="toast.kind === 'error'" [class.info]="toast.kind === 'info'">
+        <span>{{ toast.message }}</span>
+        <button type="button" aria-label="Fermer" (click)="dismissToast(toast.id)">×</button>
+      </div>
+    }
+  </div>
+</div>

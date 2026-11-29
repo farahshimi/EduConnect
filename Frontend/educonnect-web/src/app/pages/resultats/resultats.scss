@@ -1,0 +1,46 @@
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 0.45rem;
+  color: var(--primary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.submit-field {
+  justify-content: flex-end;
+}
+
+.note {
+  display: inline-grid;
+  place-items: center;
+  min-width: 54px;
+  padding: 0.3rem 0.5rem;
+  border-radius: 9px;
+  background: var(--surface-muted);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.note-ok {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.note-ko {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.small {
+  font-size: 0.78rem;
+}
+
+.spinner-sm {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+}

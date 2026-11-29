@@ -1,0 +1,157 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Analyse</span>
+      <h1>Statistiques</h1>
+      <p>
+        Moyennes, taux de réussite et répartition des examens. Le taux de réussite est calculé
+        sur les résultats publiés avec une note supérieure ou égale à 10/20.
+      </p>
+    </div>
+    <button class="btn btn-ghost" type="button" (click)="charger()">Actualiser</button>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading-block"><span class="spinner"></span><span>Calcul des statistiques…</span></div>
+  } @else {
+    <section class="stats-grid">
+      <article class="stat-card">
+        <span class="stat-label">Examens</span>
+        <strong class="stat-value">{{ global()?.nombreExamens ?? 0 }}</strong>
+        <span class="stat-hint">{{ global()?.nombreExamensAVenir ?? 0 }} à venir</span>
+      </article>
+      <article class="stat-card accent">
+        <span class="stat-label">Résultats publiés</span>
+        <strong class="stat-value">{{ global()?.nombreResultatsPublies ?? 0 }}</strong>
+        <span class="stat-hint">sur {{ global()?.nombreResultats ?? 0 }} saisis</span>
+      </article>
+      <article class="stat-card warning">
+        <span class="stat-label">Taux de réussite</span>
+        <strong class="stat-value">{{ (global()?.tauxReussiteGlobal ?? 0) | number: '1.0-2' }}%</strong>
+        <span class="stat-hint">{{ global()?.nombreReussis ?? 0 }} réussite(s)</span>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Moyenne publiée</span>
+        <strong class="stat-value">
+          {{ global()?.moyennePubliee != null ? (global()?.moyennePubliee | number: '1.2-2') : '—' }}
+        </strong>
+        <span class="stat-hint">Toutes notes : {{ global()?.moyenneGlobale != null ? (global()?.moyenneGlobale | number: '1.2-2') : '—' }}</span>
+      </article>
+    </section>
+
+    <div class="stats-layout">
+      <section class="card card-pad">
+        <div class="section-head">
+          <div>
+            <h2>Détail par examen</h2>
+            <p class="muted">Sélectionnez un examen pour afficher ses indicateurs.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="examen">Examen</label>
+          <select id="examen" class="select" [value]="examenSelectionne() ?? ''" (change)="selectionnerExamen($event)">
+            <option value="">— Choisir un examen —</option>
+            @for (examen of examens(); track examen.idExamen) {
+              <option [value]="examen.idExamen">
+                {{ examen.matiere }} · {{ examen.classe }} · {{ examen.dateExamen }}
+              </option>
+            }
+          </select>
+        </div>
+
+        @if (loadingExamen()) {
+          <div class="loading-block"><span class="spinner"></span><span>Chargement…</span></div>
+        } @else if (statsExamen(); as stats) {
+          <div class="exam-stats">
+            <div class="exam-head">
+              <div>
+                <h3>{{ stats.matiere }}</h3>
+                <p class="muted">{{ stats.classe }} · {{ stats.dateExamen }}</p>
+              </div>
+              <span class="badge" [class]="typeClass(stats.typeExamen)">{{ stats.typeExamen }}</span>
+            </div>
+
+            <div class="mini-stats">
+              <div>
+                <span class="stat-label">Moyenne</span>
+                <strong>{{ stats.moyenne != null ? (stats.moyenne | number: '1.2-2') : '—' }}</strong>
+              </div>
+              <div>
+                <span class="stat-label">Moyenne publiée</span>
+                <strong>{{ stats.moyennePubliee != null ? (stats.moyennePubliee | number: '1.2-2') : '—' }}</strong>
+              </div>
+              <div>
+                <span class="stat-label">Taux de réussite</span>
+                <strong>{{ (stats.tauxReussite ?? 0) | number: '1.0-2' }}%</strong>
+              </div>
+              <div>
+                <span class="stat-label">Réussis / échoués</span>
+                <strong>{{ stats.nombreReussis }} / {{ stats.nombreEchoues }}</strong>
+              </div>
+              <div>
+                <span class="stat-label">Notes min / max</span>
+                <strong>{{ stats.noteMin ?? '—' }} / {{ stats.noteMax ?? '—' }}</strong>
+              </div>
+              <div>
+                <span class="stat-label">Résultats</span>
+                <strong>{{ stats.nombreResultatsPublies }} / {{ stats.nombreResultats }} publiés</strong>
+              </div>
+            </div>
+
+            <div class="progress">
+              <span [style.width.%]="stats.tauxReussite ?? 0"></span>
+            </div>
+            <p class="muted small">
+              {{ stats.nombreReussis }} étudiant(s) avec une note publiée ≥ 10 sur
+              {{ stats.nombreResultatsPublies }} résultat(s) publié(s).
+            </p>
+          </div>
+        } @else {
+          <div class="empty">
+            <strong>Aucun examen sélectionné</strong>
+            <span>Choisissez un examen dans la liste.</span>
+          </div>
+        }
+      </section>
+
+      <aside class="card card-pad">
+        <h2>Répartition globale</h2>
+        <p class="muted">Nombre d'examens par type.</p>
+
+        <div class="repartition">
+          @for (type of typesExamen; track type) {
+            <div class="rep-row">
+              <div class="rep-head">
+                <span class="badge" [class]="typeClass(type)">{{ type }}</span>
+                <strong class="mono">{{ global()?.repartitionParType?.[type] ?? 0 }}</strong>
+              </div>
+              <div class="progress">
+                <span
+                  [style.width.%]="global()?.nombreExamens ? ((global()?.repartitionParType?.[type] ?? 0) / (global()?.nombreExamens ?? 1)) * 100 : 0"
+                ></span>
+              </div>
+            </div>
+          }
+        </div>
+
+        <hr class="divider" />
+
+        <div class="info-line">
+          <span class="muted">Résultats saisis</span>
+          <strong>{{ global()?.nombreResultats ?? 0 }}</strong>
+        </div>
+        <div class="info-line">
+          <span class="muted">Moyenne globale</span>
+          <strong>{{ global()?.moyenneGlobale != null ? (global()?.moyenneGlobale | number: '1.2-2') : '—' }}</strong>
+        </div>
+
+        <a class="btn btn-ghost btn-sm full" routerLink="/resultats">Gérer les résultats</a>
+      </aside>
+    </div>
+  }
+</div>
