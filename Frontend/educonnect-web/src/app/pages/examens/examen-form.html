@@ -1,0 +1,92 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Planification</span>
+      <h1>{{ modeEdition ? "Modifier l'examen" : 'Planifier un examen' }}</h1>
+      <p>
+        La durée et l'horaire sont contrôlés : un chevauchement dans la même salle est
+        refusé avec un code HTTP 409.
+      </p>
+    </div>
+    <a class="btn btn-ghost" routerLink="/examens">← Retour à la liste</a>
+  </header>
+
+  @if (loading()) {
+    <div class="loading-block">
+      <span class="spinner"></span>
+      <span>Chargement de l'examen…</span>
+    </div>
+  } @else {
+    <section class="card card-pad form-card">
+      @if (error()) {
+        <div class="alert alert-error">{{ error() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="matiere">Matière</label>
+            <input id="matiere" class="input" formControlName="matiere" placeholder="Architecture des microservices" />
+            @if (form.controls.matiere.touched && form.controls.matiere.invalid) {
+              <span class="field-error">La matière est obligatoire (120 caractères max).</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="dateExamen">Date</label>
+            <input id="dateExamen" class="input" type="date" formControlName="dateExamen" />
+            @if (form.controls.dateExamen.touched && form.controls.dateExamen.invalid) {
+              <span class="field-error">La date est obligatoire.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="heureDebut">Heure de début</label>
+            <input id="heureDebut" class="input" type="time" formControlName="heureDebut" />
+          </div>
+
+          <div class="field">
+            <label for="dureeMinutes">Durée (minutes)</label>
+            <input id="dureeMinutes" class="input" type="number" min="1" max="720" formControlName="dureeMinutes" />
+            @if (form.controls.dureeMinutes.touched && form.controls.dureeMinutes.invalid) {
+              <span class="field-error">La durée doit être comprise entre 1 et 720 minutes.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="salle">Salle</label>
+            <input id="salle" class="input" formControlName="salle" placeholder="Amphi A" />
+            @if (form.controls.salle.touched && form.controls.salle.invalid) {
+              <span class="field-error">La salle est obligatoire.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="classe">Classe</label>
+            <input id="classe" class="input" formControlName="classe" placeholder="GL3-A" />
+            @if (form.controls.classe.touched && form.controls.classe.invalid) {
+              <span class="field-error">La classe est obligatoire.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="typeExamen">Type d'examen</label>
+            <select id="typeExamen" class="select" formControlName="typeExamen">
+              <option value="PARTIEL">Partiel</option>
+              <option value="FINAL">Final</option>
+              <option value="RATTRAPAGE">Rattrapage</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a class="btn btn-ghost" routerLink="/examens">Annuler</a>
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">
+            @if (saving()) { <span class="spinner spinner-sm"></span> }
+            {{ modeEdition ? 'Enregistrer les modifications' : "Planifier l'examen" }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+</div>

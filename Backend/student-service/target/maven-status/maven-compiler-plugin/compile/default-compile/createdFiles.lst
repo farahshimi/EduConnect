@@ -1,0 +1,10 @@
+tn\esprit\educonnect\studentservice\controller\EtudiantController.class
+tn\esprit\educonnect\studentservice\entity\DossierAcademique.class
+tn\esprit\educonnect\studentservice\repository\DossierAcademiqueRepository.class
+tn\esprit\educonnect\studentservice\controller\DossierAcademiqueController.class
+tn\esprit\educonnect\studentservice\entity\Etudiant.class
+tn\esprit\educonnect\studentservice\repository\EtudiantRepository.class
+tn\esprit\educonnect\studentservice\entity\StatutDossier.class
+tn\esprit\educonnect\studentservice\StudentServiceApplication.class
+tn\esprit\educonnect\studentservice\service\EtudiantService.class
+tn\esprit\educonnect\studentservice\service\DossierAcademiqueService.class

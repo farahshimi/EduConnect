@@ -1,0 +1,121 @@
+spring:
+  application:
+    name: exam-service
+
+  datasource:
+    url: jdbc:h2:mem:examdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  h2:
+    console:
+      enabled: false
+      path: /h2-console
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: ${RABBITMQ_VHOST:/}
+    connection-timeout: 3s
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+      retry:
+        enabled: false
+
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 3000
+            read-timeout: 5000
+            logger-level: basic
+
+server:
+  port: 8083
+  error:
+    include-message: never
+    include-stacktrace: never
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    register-with-eureka: ${EUREKA_ENABLED:true}
+    fetch-registry: ${EUREKA_ENABLED:true}
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${server.port}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+info:
+  app:
+    name: Exam Service
+    description: Gestion des examens et des résultats - EduConnect
+    version: 0.0.1
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+educonnect:
+  security:
+    # keycloak (production / intégration) ou dev (jetons HMAC locaux)
+    mode: ${SECURITY_MODE:keycloak}
+    jwt:
+      jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8180/realms/educonnect/protocol/openid-connect/certs}
+      issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/educonnect}
+      secret: ${JWT_DEV_SECRET:}
+    dev-token-enabled: false
+    h2-console-permit: false
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://localhost:8080}
+  student-service:
+    # URL directe en développement. Laisser vide pour utiliser Eureka + LoadBalancer.
+    url: ${STUDENT_SERVICE_URL:http://localhost:8082}
+    verify-class: ${STUDENT_VERIFY_CLASS:true}
+  rabbitmq:
+    enabled: ${RABBITMQ_ENABLED:true}
+    exchange: educonnect.exchange
+    resultat-publie-routing-key: resultat.publie
+    resultat-publie-queue: analytics.resultat-publie.queue
+    retry-delay-ms: 30000
+  seed:
+    enabled: false
+
+logging:
+  level:
+    tn.esprit.educonnect.examservice: INFO
+    org.springframework.security: WARN

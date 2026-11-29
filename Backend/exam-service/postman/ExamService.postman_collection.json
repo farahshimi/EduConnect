@@ -1,0 +1,367 @@
+{
+  "info": {
+    "name": "EduConnect - Exam Service (MS3)",
+    "description": "Collection de démonstration pour le microservice MS3 Exam Service. Nécessite le profil dev (jeton HMAC via POST /api/dev/token) ou un token Keycloak valide.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8083",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Securite",
+      "item": [
+        {
+          "name": "Dev Token - Obtenir un jeton (profil dev)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"prof.dev\",\n  \"role\": \"ENSEIGNANT\",\n  \"etudiantId\": 10,\n  \"classe\": \"GL3-A\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/dev/token",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dev", "token"]
+            }
+          }
+        },
+        {
+          "name": "Examens - Creer (ADMIN / ENSEIGNANT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matiere\": \"Architecture des microservices\",\n  \"dateExamen\": \"2026-12-15\",\n  \"heureDebut\": \"09:00:00\",\n  \"dureeMinutes\": 120,\n  \"salle\": \"Amphi A\",\n  \"classe\": \"GL3-A\",\n  \"typeExamen\": \"PARTIEL\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/examens",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "examens"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Examens",
+      "item": [
+        {
+          "name": "Lister les examens",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/examens",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "examens"]
+            }
+          }
+        },
+        {
+          "name": "Consulter un examen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/examens/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "examens", "1"]
+            }
+          }
+        },
+        {
+          "name": "Modifier un examen",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matiere\": \"Architecture des microservices\",\n  \"dateExamen\": \"2026-12-15\",\n  \"heureDebut\": \"14:00:00\",\n  \"dureeMinutes\": 90,\n  \"salle\": \"Amphi B\",\n  \"classe\": \"GL3-A\",\n  \"typeExamen\": \"FINAL\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/examens/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "examens", "1"]
+            }
+          }
+        },
+        {
+          "name": "Supprimer un examen",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/examens/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "examens", "1"]
+            }
+          }
+        },
+        {
+          "name": "Statistiques d'un examen",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/examens/1/statistiques",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "examens", "1", "statistiques"]
+            }
+          }
+        },
+        {
+          "name": "Creer - Cas conflit de salle (attendu : 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matiere\": \"Bases de donnees\",\n  \"dateExamen\": \"2026-12-15\",\n  \"heureDebut\": \"10:00:00\",\n  \"dureeMinutes\": 60,\n  \"salle\": \"Amphi A\",\n  \"classe\": \"GL3-A\",\n  \"typeExamen\": \"PARTIEL\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/examens",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "examens"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resultats",
+      "item": [
+        {
+          "name": "Saisir une note",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"examenId\": 1,\n  \"etudiantId\": 10,\n  \"note\": 14.5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/resultats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resultats"]
+            }
+          }
+        },
+        {
+          "name": "Modifier une note non publiee",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"note\": 16.0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/resultats/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resultats", "1"]
+            }
+          }
+        },
+        {
+          "name": "Publier un resultat",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resultats/1/publier",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resultats", "1", "publier"]
+            }
+          }
+        },
+        {
+          "name": "Consulter les resultats d'un etudiant",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resultats/etudiant/10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resultats", "etudiant", "10"]
+            }
+          }
+        },
+        {
+          "name": "Consulter un resultat",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resultats/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resultats", "1"]
+            }
+          }
+        },
+        {
+          "name": "Saisir - Note hors bornes (attendu : 400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"examenId\": 1,\n  \"etudiantId\": 10,\n  \"note\": 25.0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/resultats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resultats"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Documentation",
+      "item": [
+        {
+          "name": "Swagger UI",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/swagger-ui.html",
+              "host": ["{{baseUrl}}"],
+              "path": ["swagger-ui.html"]
+            }
+          }
+        },
+        {
+          "name": "OpenAPI JSON",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v3/api-docs",
+              "host": ["{{baseUrl}}"],
+              "path": ["v3", "api-docs"]
+            }
+          }
+        },
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/actuator/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["actuator", "health"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

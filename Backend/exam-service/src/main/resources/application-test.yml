@@ -1,0 +1,44 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:examtestdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+  h2:
+    console:
+      enabled: false
+
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false
+
+educonnect:
+  security:
+    mode: dev
+    jwt:
+      secret: test-secret-key-for-exam-service-unit-tests-0123456789
+    dev-token-enabled: false
+    h2-console-permit: false
+  student-service:
+    url: http://localhost:8082
+    verify-class: true
+  rabbitmq:
+    enabled: false
+  seed:
+    enabled: false
+
+management:
+  health:
+    rabbit:
+      enabled: false
+
+logging:
+  level:
+    root: WARN
+    tn.esprit.educonnect.examservice: INFO

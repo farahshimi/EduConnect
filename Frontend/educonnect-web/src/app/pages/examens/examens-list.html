@@ -1,0 +1,122 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Planning</span>
+      <h1>Examens</h1>
+      <p>
+        @if (auth.isStaff()) {
+          Recherchez, planifiez et modifiez les épreuves. Les conflits de salle sont bloqués automatiquement.
+        } @else {
+          Les examens affichés correspondent uniquement à votre classe.
+        }
+      </p>
+    </div>
+    @if (auth.isStaff()) {
+      <a class="btn btn-primary" routerLink="/examens/nouveau">+ Nouvel examen</a>
+    }
+  </header>
+
+  <section class="card card-pad">
+    <form [formGroup]="filters" (ngSubmit)="charger()" class="filters">
+      <div class="field">
+        <label for="matiere">Matière</label>
+        <input id="matiere" class="input" formControlName="matiere" placeholder="Architecture" />
+      </div>
+      @if (auth.isStaff()) {
+        <div class="field">
+          <label for="classe">Classe</label>
+          <input id="classe" class="input" formControlName="classe" placeholder="GL3-A" />
+        </div>
+      }
+      <div class="field">
+        <label for="date">Date</label>
+        <input id="date" class="input" type="date" formControlName="date" />
+      </div>
+      <div class="field">
+        <label for="type">Type</label>
+        <select id="type" class="select" formControlName="type">
+          <option value="">Tous</option>
+          <option value="PARTIEL">Partiel</option>
+          <option value="FINAL">Final</option>
+          <option value="RATTRAPAGE">Rattrapage</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="q">Recherche libre</label>
+        <input id="q" class="input" formControlName="q" placeholder="Salle, matière…" />
+      </div>
+      <div class="filter-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="loading()">Filtrer</button>
+        <button class="btn btn-ghost" type="button" (click)="reinitialiser()">Réinitialiser</button>
+      </div>
+    </form>
+  </section>
+
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+
+  <section class="card">
+    <div class="section-head card-pad">
+      <div>
+        <h2>Résultats de la recherche</h2>
+        <p class="muted">{{ examens().length }} examen(s)</p>
+      </div>
+      <button class="btn btn-ghost btn-sm" type="button" (click)="charger()">Actualiser</button>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-block">
+        <span class="spinner"></span>
+        <span>Chargement des examens…</span>
+      </div>
+    } @else if (examens().length === 0) {
+      <div class="empty">
+        <strong>Aucun examen trouvé</strong>
+        <span>Modifiez les filtres ou planifiez une nouvelle épreuve.</span>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Matière</th>
+              <th>Date</th>
+              <th>Horaire</th>
+              <th>Salle</th>
+              <th>Classe</th>
+              <th>Type</th>
+              <th class="right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (examen of examens(); track examen.idExamen) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/examens', examen.idExamen]"><strong>{{ examen.matiere }}</strong></a>
+                </td>
+                <td class="mono">{{ examen.dateExamen | date: 'dd/MM/yyyy' }}</td>
+                <td class="mono">
+                  {{ examen.heureDebut.slice(0, 5) }} – {{ examen.heureFin.slice(0, 5) }}
+                  <div class="muted small">{{ examen.dureeMinutes }} min</div>
+                </td>
+                <td>{{ examen.salle }}</td>
+                <td><span class="chip">{{ examen.classe }}</span></td>
+                <td><span class="badge" [class]="typeClass(examen.typeExamen)">{{ examen.typeExamen }}</span></td>
+                <td>
+                  <div class="table-actions right">
+                    <a class="btn btn-ghost btn-sm" [routerLink]="['/examens', examen.idExamen]">Détail</a>
+                    @if (auth.isStaff()) {
+                      <a class="btn btn-ghost btn-sm" [routerLink]="['/examens', examen.idExamen, 'modifier']">Modifier</a>
+                      <button class="btn btn-danger btn-sm" type="button" (click)="supprimer(examen)">Supprimer</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
