@@ -4,7 +4,7 @@
       <span class="brand-mark">EC</span>
       <span class="brand-text">
         <strong>EduConnect</strong>
-        <small>Exam Service · MS3</small>
+        <small>Plateforme universitaire</small>
       </span>
     </a>
 
@@ -28,29 +28,43 @@
       <span class="sidebar-value">{{ auth.username() }}</span>
       <span class="sidebar-role">{{ roleLabel() }}</span>
       @if (auth.isStudent()) {
-        <span class="sidebar-role">Étudiant #{{ auth.etudiantId() }} · {{ auth.classe() }}</span>
+        <span class="sidebar-role">
+          Étudiant #{{ auth.etudiantId() }} · {{ auth.classe() }}
+        </span>
       }
     </div>
   </aside>
 
-  <button class="backdrop" type="button" aria-label="Fermer le menu" (click)="closeNav()"></button>
+  <button class="backdrop" type="button"
+          aria-label="Fermer le menu"
+          (click)="closeNav()">
+  </button>
 
   <div class="main">
     <header class="topbar">
-      <button class="menu-btn" type="button" aria-label="Ouvrir le menu" (click)="toggleNav()">
+      <button class="menu-btn" type="button"
+              aria-label="Ouvrir le menu"
+              (click)="toggleNav()">
         ☰
       </button>
+
       <div class="topbar-title">
-        <strong>Gestion des examens</strong>
-        <span>Planification, notes et indicateurs</span>
+        <strong>Espace universitaire</strong>
+        <span>Examens, stages et services étudiants</span>
       </div>
+
       <div class="user">
         <span class="avatar">{{ initials() }}</span>
         <div class="user-text">
           <strong>{{ auth.username() }}</strong>
           <small>{{ roleLabel() }}</small>
         </div>
-        <button class="btn btn-ghost btn-sm" type="button" (click)="logout()">Déconnexion</button>
+
+        <button class="btn btn-ghost btn-sm"
+                type="button"
+                (click)="logout()">
+          Déconnexion
+        </button>
       </div>
     </header>
 
@@ -61,9 +75,18 @@
 
   <div class="toast-container">
     @for (toast of notifications.toasts(); track toast.id) {
-      <div class="toast" [class.success]="toast.kind === 'success'" [class.error]="toast.kind === 'error'" [class.info]="toast.kind === 'info'">
+      <div class="toast"
+           [class.success]="toast.kind === 'success'"
+           [class.error]="toast.kind === 'error'"
+           [class.info]="toast.kind === 'info'">
+
         <span>{{ toast.message }}</span>
-        <button type="button" aria-label="Fermer" (click)="dismissToast(toast.id)">×</button>
+
+        <button type="button"
+                aria-label="Fermer"
+                (click)="dismissToast(toast.id)">
+          ×
+        </button>
       </div>
     }
   </div>

@@ -1,4 +1,3 @@
-
 package tn.esprit.internshipservice.controller;
 
 import lombok.RequiredArgsConstructor;
@@ -42,5 +41,15 @@ public class CandidatureStageController {
     @DeleteMapping("/{id}")
     public void annuler(@PathVariable Long id) {
         service.annulerCandidature(id);
+    }
+
+    @PutMapping("/{id}/accepter")
+    public CandidatureStage accepter(@PathVariable Long id) {
+        return service.accepterCandidature(id);
+    }
+
+    @PutMapping("/{id}/refuser")
+    public CandidatureStage refuser(@PathVariable Long id) {
+        return service.refuserCandidature(id);
     }
 }

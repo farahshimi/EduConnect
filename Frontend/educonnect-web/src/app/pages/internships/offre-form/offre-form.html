@@ -1,0 +1,146 @@
+<div class="form-page">
+
+  <a routerLink="/internships" class="back-link">
+    ← Retour aux offres
+  </a>
+
+  <p class="eyebrow">INTERNSHIP SERVICE · MS2</p>
+
+  <h1>
+    {{ modeModification ? 'Modifier une offre' : 'Nouvelle offre de stage' }}
+  </h1>
+
+  <p class="subtitle">
+    Renseignez les informations relatives à cette opportunité de stage.
+  </p>
+
+  @if (loading) {
+    <p>Chargement de l'offre...</p>
+  }
+
+  @if (erreur) {
+    <div class="error">{{ erreur }}</div>
+  }
+
+  @if (!loading && (!modeModification || offre.idOffre === id)) {
+
+    <form class="form-card"
+          #offreForm="ngForm"
+          (ngSubmit)="enregistrer(offreForm)">
+
+      <h2>Informations générales</h2>
+
+      <div class="form-grid">
+
+        <div class="field">
+          <label for="titre">Titre du stage *</label>
+          <input
+            id="titre"
+            name="titre"
+            type="text"
+            [(ngModel)]="offre.titre"
+            placeholder="Ex : Stage Data Science"
+            required>
+        </div>
+
+        <div class="field">
+          <label for="entreprise">Entreprise *</label>
+          <input
+            id="entreprise"
+            name="entreprise"
+            type="text"
+            [(ngModel)]="offre.entreprise"
+            placeholder="Nom de l'entreprise"
+            required>
+        </div>
+
+        <div class="field">
+          <label for="domaine">Domaine *</label>
+          <input
+            id="domaine"
+            name="domaine"
+            type="text"
+            [(ngModel)]="offre.domaine"
+            placeholder="Ex : Intelligence Artificielle"
+            required>
+        </div>
+
+        <div class="field">
+          <label for="localisation">Localisation *</label>
+          <input
+            id="localisation"
+            name="localisation"
+            type="text"
+            [(ngModel)]="offre.localisation"
+            placeholder="Ex : Tunis"
+            required>
+        </div>
+
+        <div class="field">
+          <label for="dureeMois">Durée du stage (mois) *</label>
+          <input
+            id="dureeMois"
+            name="dureeMois"
+            type="number"
+            [(ngModel)]="offre.dureeMois"
+            min="1"
+            step="1"
+            required>
+        </div>
+
+        <div class="field">
+          <label for="dateLimite">Date limite de candidature *</label>
+          <input
+            id="dateLimite"
+            name="dateLimite"
+            type="date"
+            [(ngModel)]="offre.dateLimite"
+            required>
+        </div>
+
+        <div class="field full-width">
+          <label for="description">Description du stage *</label>
+          <textarea
+            id="description"
+            name="description"
+            [(ngModel)]="offre.description"
+            rows="6"
+            placeholder="Décrivez les missions, les compétences et les objectifs du stage..."
+            required>
+          </textarea>
+        </div>
+
+      </div>
+
+      @if (!modeModification) {
+        <div class="info-message">
+          La nouvelle offre sera enregistrée en tant que brouillon.
+          Vous pourrez ensuite la publier depuis la liste des offres.
+        </div>
+      }
+
+      <div class="actions">
+
+        <a routerLink="/internships" class="btn-cancel">
+          Annuler
+        </a>
+
+        <button
+          type="submit"
+          class="btn-save"
+          [disabled]="offreForm.invalid || saving">
+
+          {{ saving
+            ? 'Enregistrement...'
+            : modeModification
+              ? 'Enregistrer les modifications'
+              : 'Créer l’offre' }}
+
+        </button>
+
+      </div>
+
+    </form>
+  }
+
+</div>
