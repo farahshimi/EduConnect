@@ -30,6 +30,7 @@ export class Shell {
       { path: '/resultats', label: 'Résultats', icon: '✓' }
     ];
     if (this.auth.isStaff()) {
+      items.splice(1, 0, { path: '/etudiants', label: 'Étudiants', icon: '◎' });
       items.push({ path: '/statistiques', label: 'Statistiques', icon: '↗' });
     }
     return items;

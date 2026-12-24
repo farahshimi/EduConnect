@@ -19,7 +19,7 @@ export function messageErreur(error: unknown, fallback = 'Une erreur est survenu
       }
     }
     if (error.status === 0) {
-      return "Le service Examens est injoignable. Vérifiez qu'il écoute sur le port 8083.";
+      return "Le service demandé est injoignable. Vérifiez que l'API Gateway et les microservices sont démarrés.";
     }
     if (error.status === 401) {
       return 'Session expirée ou jeton invalide. Reconnectez-vous.';

@@ -1,0 +1,107 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Référentiel</span>
+      <h1>Étudiants</h1>
+      <p>Gérez les profils étudiants, leurs coordonnées et leurs dossiers académiques.</p>
+    </div>
+    <a class="btn btn-primary" routerLink="/etudiants/nouveau">+ Nouvel étudiant</a>
+  </header>
+
+  <div class="stats-grid">
+    <section class="stat-card">
+      <span class="stat-label">Étudiants</span>
+      <strong class="stat-value">{{ etudiants().length }}</strong>
+      <span class="stat-hint">Profils enregistrés</span>
+    </section>
+    <section class="stat-card accent">
+      <span class="stat-label">Résultats filtrés</span>
+      <strong class="stat-value">{{ filtres().length }}</strong>
+      <span class="stat-hint">Selon la recherche active</span>
+    </section>
+  </div>
+
+  <section class="card card-pad">
+    <div class="toolbar">
+      <div class="search-field">
+        <label for="student-search">Recherche rapide</label>
+        <input
+          id="student-search"
+          class="input"
+          [formControl]="search"
+          placeholder="Nom, prénom, matricule ou email…"
+        />
+      </div>
+      <button class="btn btn-ghost" type="button" (click)="charger()">Actualiser</button>
+    </div>
+  </section>
+
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+
+  <section class="card">
+    <div class="section-head card-pad">
+      <div>
+        <h2>Annuaire étudiant</h2>
+        <p class="muted">{{ filtres().length }} étudiant(s)</p>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <div class="loading-block">
+        <span class="spinner"></span>
+        <span>Chargement des étudiants…</span>
+      </div>
+    } @else if (filtres().length === 0) {
+      <div class="empty">
+        <strong>Aucun étudiant trouvé</strong>
+        <span>Modifiez la recherche ou ajoutez un nouveau profil.</span>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Étudiant</th>
+              <th>Matricule</th>
+              <th>Coordonnées</th>
+              <th>Naissance</th>
+              <th class="right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (etudiant of filtres(); track etudiant.idEtudiant) {
+              <tr>
+                <td>
+                  <a class="student-name" [routerLink]="['/etudiants', etudiant.idEtudiant]">
+                    <span class="student-avatar">{{ initiales(etudiant) }}</span>
+                    <span>
+                      <strong>{{ etudiant.prenom }} {{ etudiant.nom }}</strong>
+                      <small class="muted">ID {{ etudiant.idEtudiant }}</small>
+                    </span>
+                  </a>
+                </td>
+                <td><span class="chip mono">{{ etudiant.matricule }}</span></td>
+                <td>
+                  <div>{{ etudiant.email }}</div>
+                  <small class="muted">{{ etudiant.telephone || 'Téléphone non renseigné' }}</small>
+                </td>
+                <td class="mono">
+                  {{ etudiant.dateNaissance ? (etudiant.dateNaissance | date: 'dd/MM/yyyy') : '—' }}
+                </td>
+                <td>
+                  <div class="table-actions right">
+                    <a class="btn btn-ghost btn-sm" [routerLink]="['/etudiants', etudiant.idEtudiant]">Dossier</a>
+                    <a class="btn btn-ghost btn-sm" [routerLink]="['/etudiants', etudiant.idEtudiant, 'modifier']">Modifier</a>
+                    <button class="btn btn-danger btn-sm" type="button" (click)="supprimer(etudiant)">Supprimer</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>
