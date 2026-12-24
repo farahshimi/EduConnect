@@ -1,0 +1,93 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: localhost
+      KC_HOSTNAME_PORT: 8180
+      KC_HTTP_PORT: 8080
+    volumes:
+      - ./infrastructure/keycloak/educonnect-realm.json:/opt/keycloak/data/import/educonnect-realm.json:ro
+    ports:
+      - "8180:8080"
+
+  eureka-server:
+    build:
+      context: ./Backend/eureka-server
+    ports:
+      - "8761:8761"
+
+  config-server:
+    build:
+      context: ./Backend/config-server
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      CONFIG_REPO_PATH: /config
+    volumes:
+      - ./Backend/config-repo:/config:ro
+    ports:
+      - "8888:8888"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8888/actuator/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      - eureka-server
+
+  club-service:
+    build:
+      context: ./Backend/club-service
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+      CONFIG_SERVER_URL: http://config-server:8888
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/educonnect
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/educonnect/protocol/openid-connect/certs
+    ports:
+      - "8081:8081"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      eureka-server:
+        condition: service_started
+      config-server:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: ./Backend/api-gateway
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+    ports:
+      - "8090:8090"
+    depends_on:
+      - eureka-server
+      - club-service
+
+  frontend:
+    build:
+      context: ./Frontend/educonnect-club
+    ports:
+      - "5173:80"
+    depends_on:
+      - api-gateway
+      - keycloak
