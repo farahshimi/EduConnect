@@ -87,3 +87,45 @@ export interface ExamenFilters {
   type?: TypeExamen | '';
   q?: string;
 }
+
+export type StatutDossier = 'ACTIF' | 'SUSPENDU' | 'DIPLOME';
+
+export interface Etudiant {
+  idEtudiant: number;
+  matricule: string;
+  nom: string;
+  prenom: string;
+  email: string;
+  telephone: string | null;
+  dateNaissance: string | null;
+  keycloakId: string | null;
+  dossierAcademique?: DossierAcademique | null;
+}
+
+export interface EtudiantRequest {
+  matricule: string;
+  nom: string;
+  prenom: string;
+  email: string;
+  telephone: string | null;
+  dateNaissance: string | null;
+  keycloakId: string | null;
+}
+
+export interface DossierAcademique {
+  idDossier: number;
+  niveau: string;
+  specialite: string;
+  classe: string;
+  anneeUniversitaire: string;
+  statut: StatutDossier;
+  etudiant?: Etudiant;
+}
+
+export interface DossierAcademiqueRequest {
+  niveau: string;
+  specialite: string;
+  classe: string;
+  anneeUniversitaire: string;
+  statut: StatutDossier;
+}

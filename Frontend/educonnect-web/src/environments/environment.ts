@@ -3,6 +3,7 @@ export type AuthMode = 'dev' | 'keycloak';
 export const environment = {
   production: false,
   apiBaseUrl: 'http://localhost:8083',
+  gatewayBaseUrl: 'http://localhost:8090',
 
   internshipApiBaseUrl: 'http://localhost:8090/internship-service',
 

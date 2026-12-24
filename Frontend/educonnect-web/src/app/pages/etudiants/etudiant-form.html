@@ -1,0 +1,83 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Profil étudiant</span>
+      <h1>{{ modeEdition ? 'Modifier l’étudiant' : 'Nouvel étudiant' }}</h1>
+      <p>Renseignez les informations obligatoires du référentiel étudiant.</p>
+    </div>
+    <a class="btn btn-ghost" routerLink="/etudiants">← Retour à la liste</a>
+  </header>
+
+  @if (loading()) {
+    <div class="loading-block">
+      <span class="spinner"></span>
+      <span>Chargement du profil…</span>
+    </div>
+  } @else {
+    <section class="card card-pad form-card">
+      @if (error()) {
+        <div class="alert alert-error">{{ error() }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-grid">
+          <div class="field">
+            <label for="matricule">Matricule</label>
+            <input id="matricule" class="input mono" formControlName="matricule" placeholder="ETU-2026-001" />
+            @if (form.controls.matricule.touched && form.controls.matricule.invalid) {
+              <span class="field-error">Le matricule est obligatoire.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="prenom">Prénom</label>
+            <input id="prenom" class="input" formControlName="prenom" placeholder="Lina" />
+            @if (form.controls.prenom.touched && form.controls.prenom.invalid) {
+              <span class="field-error">Le prénom est obligatoire.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="nom">Nom</label>
+            <input id="nom" class="input" formControlName="nom" placeholder="Ben Salah" />
+            @if (form.controls.nom.touched && form.controls.nom.invalid) {
+              <span class="field-error">Le nom est obligatoire.</span>
+            }
+          </div>
+
+          <div class="field span-2">
+            <label for="email">Adresse électronique</label>
+            <input id="email" class="input" type="email" formControlName="email" placeholder="etudiant@educonnect.tn" />
+            @if (form.controls.email.touched && form.controls.email.invalid) {
+              <span class="field-error">Saisissez une adresse électronique valide.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="telephone">Téléphone</label>
+            <input id="telephone" class="input" type="tel" formControlName="telephone" placeholder="+216 00 000 000" />
+          </div>
+
+          <div class="field">
+            <label for="dateNaissance">Date de naissance</label>
+            <input id="dateNaissance" class="input" type="date" formControlName="dateNaissance" />
+          </div>
+
+          <div class="field span-2">
+            <label for="keycloakId">Identifiant Keycloak</label>
+            <input id="keycloakId" class="input mono" formControlName="keycloakId" placeholder="UUID ou identifiant utilisateur" />
+            <span class="muted small">Facultatif. Permet de lier le profil au compte d’identité.</span>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a class="btn btn-ghost" routerLink="/etudiants">Annuler</a>
+          <button class="btn btn-primary" type="submit" [disabled]="saving()">
+            @if (saving()) { <span class="spinner spinner-sm"></span> }
+            {{ modeEdition ? 'Enregistrer les modifications' : 'Créer l’étudiant' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+</div>

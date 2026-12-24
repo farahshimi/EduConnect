@@ -66,6 +66,30 @@ export const routes: Routes = [
       // ==========================
 
       {
+        path: 'etudiants',
+        canActivate: [staffGuard],
+        loadComponent: () =>
+          import('./pages/etudiants/etudiants-list').then((m) => m.EtudiantsListPage)
+      },
+      {
+        path: 'etudiants/nouveau',
+        canActivate: [staffGuard],
+        loadComponent: () =>
+          import('./pages/etudiants/etudiant-form').then((m) => m.EtudiantFormPage)
+      },
+      {
+        path: 'etudiants/:id/modifier',
+        canActivate: [staffGuard],
+        loadComponent: () =>
+          import('./pages/etudiants/etudiant-form').then((m) => m.EtudiantFormPage)
+      },
+      {
+        path: 'etudiants/:id',
+        canActivate: [staffGuard],
+        loadComponent: () =>
+          import('./pages/etudiants/etudiant-detail').then((m) => m.EtudiantDetailPage)
+      },
+      {
         path: 'examens',
         loadComponent: () =>
           import('./pages/examens/examens-list')

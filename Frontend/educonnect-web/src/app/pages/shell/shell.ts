@@ -50,6 +50,8 @@ export class Shell {
     ];
 
     if (this.auth.isStaff()) {
+      items.splice(1, 0, { path: '/etudiants', label: 'Étudiants', icon: '◎' });
+      items.push({ path: '/statistiques', label: 'Statistiques', icon: '↗' });
       items.push({
         path: '/internships/candidatures',
         label: 'Candidatures',

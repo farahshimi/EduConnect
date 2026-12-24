@@ -7,7 +7,11 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const auth = inject(AuthService);
   const token = auth.token();
 
-  if (token && request.url.startsWith(environment.apiBaseUrl)) {
+  if (
+    token &&
+    (request.url.startsWith(environment.apiBaseUrl) ||
+      request.url.startsWith(environment.gatewayBaseUrl))
+  ) {
     return next(
       request.clone({
         setHeaders: { Authorization: `Bearer ${token}` }

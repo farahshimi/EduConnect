@@ -1,0 +1,121 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Profil complet</span>
+      <h1>{{ etudiant() ? (etudiant()!.prenom + ' ' + etudiant()!.nom) : 'Étudiant' }}</h1>
+      <p>Informations personnelles et dossier académique.</p>
+    </div>
+    <div class="page-actions">
+      <a class="btn btn-ghost" routerLink="/etudiants">← Retour</a>
+      @if (etudiant()) {
+        <a class="btn btn-ghost" [routerLink]="['/etudiants', etudiant()!.idEtudiant, 'modifier']">Modifier le profil</a>
+      }
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-error">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="loading-block">
+      <span class="spinner"></span>
+      <span>Chargement du dossier étudiant…</span>
+    </div>
+  } @else if (etudiant()) {
+    <div class="detail-grid">
+      <section class="card card-pad profile-card">
+        <div class="profile-head">
+          <span class="profile-avatar">{{ initiales(etudiant()!) }}</span>
+          <div>
+            <h2>{{ etudiant()!.prenom }} {{ etudiant()!.nom }}</h2>
+            <span class="chip mono">{{ etudiant()!.matricule }}</span>
+          </div>
+        </div>
+        <hr class="divider" />
+        <dl class="profile-list">
+          <div>
+            <dt>Adresse électronique</dt>
+            <dd>{{ etudiant()!.email }}</dd>
+          </div>
+          <div>
+            <dt>Téléphone</dt>
+            <dd>{{ etudiant()!.telephone || 'Non renseigné' }}</dd>
+          </div>
+          <div>
+            <dt>Date de naissance</dt>
+            <dd>{{ etudiant()!.dateNaissance ? (etudiant()!.dateNaissance! | date: 'dd/MM/yyyy') : 'Non renseignée' }}</dd>
+          </div>
+          <div>
+            <dt>Identifiant Keycloak</dt>
+            <dd class="mono">{{ etudiant()!.keycloakId || 'Non lié' }}</dd>
+          </div>
+        </dl>
+        <button class="btn btn-danger" type="button" (click)="supprimerEtudiant()">Supprimer l’étudiant</button>
+      </section>
+
+      <section class="card card-pad dossier-card">
+        <div class="section-head">
+          <div>
+            <h2>Dossier académique</h2>
+            @if (dossier()) {
+              <span class="badge" [class]="statutClass(dossier()!.statut)">{{ dossier()!.statut }}</span>
+            } @else {
+              <p class="muted">Aucun dossier créé</p>
+            }
+          </div>
+          @if (dossier()) {
+            <button class="btn btn-danger btn-sm" type="button" (click)="supprimerDossier()">Supprimer</button>
+          }
+        </div>
+
+        <form [formGroup]="dossierForm" (ngSubmit)="sauvegarderDossier()">
+          <div class="form-grid">
+            <div class="field">
+              <label for="niveau">Niveau</label>
+              <input id="niveau" class="input" formControlName="niveau" placeholder="Licence 3" />
+              @if (dossierForm.controls.niveau.touched && dossierForm.controls.niveau.invalid) {
+                <span class="field-error">Le niveau est obligatoire.</span>
+              }
+            </div>
+            <div class="field">
+              <label for="specialite">Spécialité</label>
+              <input id="specialite" class="input" formControlName="specialite" placeholder="Génie logiciel" />
+              @if (dossierForm.controls.specialite.touched && dossierForm.controls.specialite.invalid) {
+                <span class="field-error">La spécialité est obligatoire.</span>
+              }
+            </div>
+            <div class="field">
+              <label for="classe">Classe</label>
+              <input id="classe" class="input" formControlName="classe" placeholder="GL3-A" />
+              @if (dossierForm.controls.classe.touched && dossierForm.controls.classe.invalid) {
+                <span class="field-error">La classe est obligatoire.</span>
+              }
+            </div>
+            <div class="field">
+              <label for="annee">Année universitaire</label>
+              <input id="annee" class="input" formControlName="anneeUniversitaire" placeholder="2025-2026" />
+              @if (dossierForm.controls.anneeUniversitaire.touched && dossierForm.controls.anneeUniversitaire.invalid) {
+                <span class="field-error">L’année universitaire est obligatoire.</span>
+              }
+            </div>
+            <div class="field">
+              <label for="statut">Statut</label>
+              <select id="statut" class="select" formControlName="statut">
+                <option value="ACTIF">Actif</option>
+                <option value="SUSPENDU">Suspendu</option>
+                <option value="DIPLOME">Diplômé</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" [disabled]="saving()">
+              @if (saving()) { <span class="spinner spinner-sm"></span> }
+              {{ dossier() ? 'Mettre à jour le dossier' : 'Créer le dossier' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</div>
