@@ -1,0 +1,158 @@
+.form-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 30px 10px;
+}
+
+.back-link {
+  color: #5145e5;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.eyebrow {
+  margin-top: 30px;
+  color: #635bdb;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+h1 {
+  font-size: 32px;
+  color: #172033;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #64748b;
+  margin-bottom: 28px;
+}
+
+.form-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: 0 8px 24px rgba(20, 30, 60, 0.05);
+}
+
+.form-card h2 {
+  font-size: 21px;
+  color: #172033;
+  margin: 0 0 28px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.field label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: #f8fafc;
+  border: 1px solid #dce1e9;
+  border-radius: 10px;
+  padding: 13px 15px;
+  color: #172033;
+  font: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: #5145e5;
+  box-shadow: 0 0 0 3px rgba(81, 69, 229, 0.1);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.info-message {
+  background: #eef2ff;
+  color: #4338ca;
+  padding: 16px;
+  border-radius: 10px;
+  margin-top: 25px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 24px;
+  margin-top: 30px;
+}
+
+.btn-cancel,
+.btn-save {
+  padding: 13px 24px;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-cancel {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.btn-save {
+  background: #5145e5;
+  color: white;
+  border: none;
+}
+
+.btn-save:hover:not(:disabled) {
+  background: #4338ca;
+}
+
+.btn-save:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error {
+  background: #fee2e2;
+  color: #b91c1c;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 650px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-card {
+    padding: 20px;
+  }
+}

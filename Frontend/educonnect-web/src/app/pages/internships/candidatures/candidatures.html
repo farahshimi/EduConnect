@@ -1,0 +1,413 @@
+<div class="candidatures-page">
+
+  <a routerLink="/internships" class="back-link">
+    ← Retour aux offres de stage
+  </a>
+
+  <p class="eyebrow">INTERNSHIP SERVICE · MS2</p>
+
+  <div class="page-header">
+
+    <div>
+
+      <h1>
+        {{ auth.isStaff()
+          ? 'Gestion des candidatures'
+          : 'Mes candidatures' }}
+      </h1>
+
+      <p class="subtitle">
+        {{ auth.isStaff()
+          ? 'Consultez et traitez les candidatures des étudiants.'
+          : 'Suivez vos candidatures et leur état d’avancement.' }}
+      </p>
+
+    </div>
+
+    @if (auth.isStudent()) {
+
+      <button class="btn-primary"
+              [disabled]="loading || saving"
+              (click)="nouvelleCandidature()">
+        + Postuler
+      </button>
+
+    }
+
+  </div>
+
+  <!-- Statistiques -->
+
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <span>Total candidatures</span>
+      <strong>{{ candidatures.length }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>En attente</span>
+      <strong class="orange">{{ totalEnAttente }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Acceptées</span>
+      <strong class="green">{{ totalAcceptees }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Refusées</span>
+      <strong class="red">{{ totalRefusees }}</strong>
+    </div>
+
+  </div>
+
+  @if (erreur) {
+    <div class="error">{{ erreur }}</div>
+  }
+
+  @if (succes) {
+    <div class="success">{{ succes }}</div>
+  }
+
+  <!-- Formulaire étudiant -->
+
+  @if (afficherFormulaire && auth.isStudent()) {
+
+    <div class="panel">
+
+      <h2>
+        {{ idModification !== null
+          ? 'Modifier la candidature'
+          : 'Nouvelle candidature' }}
+      </h2>
+
+      <form #form="ngForm" (ngSubmit)="enregistrer()">
+
+        @if (idModification === null) {
+
+          <div class="field">
+
+            <label for="offreId">Offre de stage *</label>
+
+            <select id="offreId"
+                    name="offreId"
+                    [(ngModel)]="offreId"
+                    required>
+
+              <option [ngValue]="null">
+                Sélectionner une offre
+              </option>
+
+              @for (offre of offres; track offre.idOffre) {
+
+                <option [ngValue]="offre.idOffre">
+                  {{ offre.titre }} — {{ offre.entreprise }}
+                </option>
+
+              }
+
+            </select>
+
+          </div>
+
+        }
+
+        <div class="student-info">
+          <span>Étudiant connecté</span>
+          <strong>
+            {{ auth.username() }} — #{{ auth.etudiantId() }}
+          </strong>
+        </div>
+
+        <div class="field">
+
+          <label for="cvUrl">Lien du CV *</label>
+
+          <input id="cvUrl"
+                 type="url"
+                 name="cvUrl"
+                 [(ngModel)]="cvUrl"
+                 placeholder="https://..."
+                 required>
+
+        </div>
+
+        <div class="actions">
+
+          <button type="button"
+                  class="btn-secondary"
+                  [disabled]="saving"
+                  (click)="fermerFormulaire()">
+            Fermer
+          </button>
+
+          <button type="submit"
+                  class="btn-primary"
+                  [disabled]="form.invalid || saving || loading">
+
+            {{ saving
+              ? 'Enregistrement...'
+              : idModification !== null
+                ? 'Enregistrer'
+                : 'Envoyer la candidature' }}
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  }
+
+  <!-- Détails candidature -->
+
+  @if (candidatureSelectionnee; as c) {
+
+    <div class="panel">
+
+      <div class="card-header">
+
+        <h2>Détails de la candidature</h2>
+
+        <button class="btn-secondary"
+                (click)="candidatureSelectionnee = null">
+          Fermer
+        </button>
+
+      </div>
+
+      <div class="details-grid">
+
+        <div>
+          <span>Identifiant candidature</span>
+          <strong>{{ c.idCandidature }}</strong>
+        </div>
+
+        <div>
+          <span>Identifiant étudiant</span>
+          <strong>{{ c.etudiantId }}</strong>
+        </div>
+
+        <div>
+          <span>Offre de stage</span>
+          <strong>{{ c.offreStage?.titre }}</strong>
+        </div>
+
+        <div>
+          <span>Entreprise</span>
+          <strong>{{ c.offreStage?.entreprise }}</strong>
+        </div>
+
+        <div>
+          <span>Date de candidature</span>
+          <strong>
+            {{ c.dateCandidature | date:'dd/MM/yyyy' }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Statut</span>
+
+          <strong class="status"
+                  [class.accepted]="c.statut === 'ACCEPTEE'"
+                  [class.rejected]="c.statut === 'REFUSEE'">
+            {{ c.statut }}
+          </strong>
+
+        </div>
+
+      </div>
+
+      <a class="cv-link"
+         [href]="c.cvUrl"
+         target="_blank"
+         rel="noopener noreferrer">
+        Consulter le CV
+      </a>
+
+    </div>
+
+  }
+
+  <!-- Liste des candidatures -->
+
+  <h2 class="section-title">
+
+    {{ auth.isStaff()
+      ? 'Liste des candidatures'
+      : 'Historique de mes candidatures' }}
+
+  </h2>
+
+  @if (loading) {
+
+    <div class="panel">
+      Chargement des candidatures...
+    </div>
+
+  } @else {
+
+    <div class="candidatures-grid">
+
+      @for (c of candidatures; track c.idCandidature) {
+
+        <div class="candidature-card">
+
+          <div class="card-header">
+
+            <div>
+
+              <h3>
+                {{ c.offreStage?.titre || 'Offre de stage' }}
+              </h3>
+
+              <p>{{ c.offreStage?.entreprise }}</p>
+
+            </div>
+
+            <span class="status"
+                  [class.accepted]="c.statut === 'ACCEPTEE'"
+                  [class.rejected]="c.statut === 'REFUSEE'">
+
+              {{ c.statut }}
+
+            </span>
+
+          </div>
+
+          <div class="details-grid">
+
+            <div>
+              <span>Identifiant étudiant</span>
+              <strong>{{ c.etudiantId }}</strong>
+            </div>
+
+            <div>
+              <span>Date de candidature</span>
+              <strong>
+                {{ c.dateCandidature | date:'dd/MM/yyyy' }}
+              </strong>
+            </div>
+
+          </div>
+
+          <a class="cv-link"
+             [href]="c.cvUrl"
+             target="_blank"
+             rel="noopener noreferrer">
+            Consulter le CV
+          </a>
+
+          @if (auth.isStudent()) {
+
+            @if (c.statut === 'ACCEPTEE') {
+
+              <div class="decision-message accepted-message">
+                Félicitations ! Votre candidature a été acceptée.
+              </div>
+
+            }
+
+            @if (c.statut === 'REFUSEE') {
+
+              <div class="decision-message rejected-message">
+                Votre candidature n'a pas été retenue.
+              </div>
+
+            }
+
+            @if (c.statut === 'EN_ATTENTE') {
+
+              <div class="decision-message pending-message">
+                Votre candidature est en cours de traitement.
+              </div>
+
+            }
+
+          }
+
+          <div class="actions">
+
+            <button class="btn-secondary"
+                    (click)="consulter(c.idCandidature!)">
+              Détails
+            </button>
+
+            <!-- Actions administrateur -->
+
+            @if (auth.isStaff()) {
+
+              @if (c.statut === 'EN_ATTENTE') {
+
+                <button class="btn-accept"
+                        [disabled]="decisionEnCours"
+                        (click)="accepter(c.idCandidature!)">
+                  ✓ Accepter
+                </button>
+
+                <button class="btn-danger"
+                        [disabled]="decisionEnCours"
+                        (click)="refuser(c.idCandidature!)">
+                  Refuser
+                </button>
+
+              }
+
+            }
+
+            <!-- Actions étudiant -->
+
+            @else if (estProprietaire(c)) {
+
+              @if (c.statut === 'EN_ATTENTE') {
+
+                <button class="btn-edit"
+                        (click)="modifier(c)">
+                  Modifier
+                </button>
+
+                <button class="btn-danger"
+                        (click)="annuler(c.idCandidature!)">
+                  Annuler
+                </button>
+
+              }
+
+            }
+
+          </div>
+
+        </div>
+
+      } @empty {
+
+        <div class="empty">
+
+          <h3>Aucune candidature</h3>
+
+          <p>
+            {{ auth.isStaff()
+              ? 'Les nouvelles candidatures apparaîtront ici.'
+              : 'Vous n’avez pas encore postulé à une offre de stage.' }}
+          </p>
+
+          @if (auth.isStudent()) {
+
+            <a routerLink="/internships" class="back-link">
+              Découvrir les offres de stage
+            </a>
+
+          }
+
+        </div>
+
+      }
+
+    </div>
+
+  }
+
+</div>

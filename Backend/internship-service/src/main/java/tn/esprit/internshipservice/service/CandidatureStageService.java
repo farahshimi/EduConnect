@@ -1,4 +1,3 @@
-
 package tn.esprit.internshipservice.service;
 
 import lombok.RequiredArgsConstructor;
@@ -77,5 +76,39 @@ public class CandidatureStageService {
     public void annulerCandidature(Long id) {
         CandidatureStage candidature = consulterCandidature(id);
         candidatureRepository.delete(candidature);
+    }
+
+    // Accepter une candidature
+
+    @Transactional
+    public CandidatureStage accepterCandidature(Long id) {
+
+        CandidatureStage candidature = consulterCandidature(id);
+
+        if (candidature.getStatut() != StatutCandidature.EN_ATTENTE) {
+            throw new IllegalStateException(
+                    "Cette candidature a deja ete traitee");
+        }
+
+        candidature.setStatut(StatutCandidature.ACCEPTEE);
+
+        return candidatureRepository.save(candidature);
+    }
+
+    // Refuser une candidature
+
+    @Transactional
+    public CandidatureStage refuserCandidature(Long id) {
+
+        CandidatureStage candidature = consulterCandidature(id);
+
+        if (candidature.getStatut() != StatutCandidature.EN_ATTENTE) {
+            throw new IllegalStateException(
+                    "Cette candidature a deja ete traitee");
+        }
+
+        candidature.setStatut(StatutCandidature.REFUSEE);
+
+        return candidatureRepository.save(candidature);
     }
 }

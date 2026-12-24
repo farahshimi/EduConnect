@@ -25,14 +25,46 @@ export class Shell {
 
   protected readonly navItems = computed<NavItem[]>(() => {
     const items: NavItem[] = [
-      { path: '/dashboard', label: 'Tableau de bord', icon: '◈', exact: true },
-      { path: '/examens', label: 'Examens', icon: '▦' },
-      { path: '/resultats', label: 'Résultats', icon: '✓' }
+      {
+        path: '/dashboard',
+        label: 'Tableau de bord',
+        icon: '◈',
+        exact: true
+      },
+      {
+        path: '/examens',
+        label: 'Examens',
+        icon: '▦'
+      },
+      {
+        path: '/resultats',
+        label: 'Résultats',
+        icon: '✓'
+      },
+      {
+        path: '/internships',
+        label: 'Offres de stage',
+        icon: '▣',
+        exact: this.auth.isStaff()
+      }
     ];
+
     if (this.auth.isStaff()) {
       items.splice(1, 0, { path: '/etudiants', label: 'Étudiants', icon: '◎' });
       items.push({ path: '/statistiques', label: 'Statistiques', icon: '↗' });
+      items.push({
+        path: '/internships/candidatures',
+        label: 'Candidatures',
+        icon: '▤'
+      });
+
+      items.push({
+        path: '/statistiques',
+        label: 'Statistiques',
+        icon: '↗'
+      });
     }
+
     return items;
   });
 
@@ -43,10 +75,13 @@ export class Shell {
 
   protected readonly initials = computed(() => {
     const name = this.auth.username().trim();
+
     if (!name) {
       return 'EC';
     }
+
     const parts = name.split(/[\s._-]+/).filter(Boolean);
+
     return parts
       .slice(0, 2)
       .map((part) => part.charAt(0).toUpperCase())

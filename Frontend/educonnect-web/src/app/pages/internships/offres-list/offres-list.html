@@ -1,0 +1,199 @@
+<section class="internships-page">
+
+  <div class="page-header">
+
+    <div>
+      <span class="eyebrow">INTERNSHIP SERVICE · MS2</span>
+
+      <h1>
+        {{ auth.isStaff()
+          ? 'Offres de stage'
+          : 'Trouver un stage' }}
+      </h1>
+
+      <p>
+        {{ auth.isStaff()
+          ? 'Gérez les opportunités professionnelles des étudiants.'
+          : 'Découvrez les opportunités de stage et préparez votre avenir professionnel.' }}
+      </p>
+    </div>
+
+    @if (auth.isStaff()) {
+
+      <a routerLink="/internships/nouveau"
+         class="primary-btn">
+        + Nouvelle offre
+      </a>
+
+    } @else if (auth.isStudent()) {
+
+      <a routerLink="/internships/candidatures"
+         class="primary-btn">
+        Mes candidatures
+      </a>
+
+    }
+
+  </div>
+
+  <div class="stats-grid">
+
+    @if (auth.isStaff()) {
+
+      <div class="stat-card">
+        <span>Total des offres</span>
+        <strong>{{ offres.length }}</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Offres publiées</span>
+        <strong class="green">{{ totalPubliees }}</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Brouillons</span>
+        <strong class="orange">{{ totalBrouillons }}</strong>
+      </div>
+
+    } @else {
+
+      <div class="stat-card">
+        <span>Stages disponibles</span>
+        <strong class="green">{{ offres.length }}</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Entreprises</span>
+        <strong>{{ totalEntreprises }}</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Domaines professionnels</span>
+        <strong>{{ totalDomaines }}</strong>
+      </div>
+
+    }
+
+  </div>
+
+  <div class="filters">
+
+    <input
+      type="search"
+      placeholder="Rechercher une offre, entreprise, domaine..."
+      [(ngModel)]="recherche">
+
+    @if (auth.isStaff()) {
+
+      <select [(ngModel)]="filtreStatut">
+        <option value="">Tous les statuts</option>
+        <option value="PUBLIEE">Publiée</option>
+        <option value="BROUILLON">Brouillon</option>
+      </select>
+
+    }
+
+  </div>
+
+  @if (erreur) {
+    <div class="error">{{ erreur }}</div>
+  }
+
+  @if (loading) {
+
+    <p>Chargement des offres...</p>
+
+  } @else {
+
+    <div class="offers-grid">
+
+      @for (offre of offresFiltrees; track offre.idOffre) {
+
+        <article class="offer-card">
+
+          <div class="offer-top">
+
+            <span class="company-logo">
+              {{ offre.entreprise.substring(0, 2).toUpperCase() }}
+            </span>
+
+            <span class="status"
+                  [class.published]="offre.statut === 'PUBLIEE'">
+
+              {{ auth.isStaff()
+                ? offre.statut
+                : 'DISPONIBLE' }}
+
+            </span>
+
+          </div>
+
+          <h2>{{ offre.titre }}</h2>
+
+          <p class="company">{{ offre.entreprise }}</p>
+
+          <div class="offer-info">
+            <span>{{ offre.domaine }}</span>
+            <span>{{ offre.localisation }}</span>
+            <span>{{ offre.dureeMois }} mois</span>
+          </div>
+
+          <p class="description">
+            {{ offre.description }}
+          </p>
+
+          <p class="deadline">
+            Date limite : {{ offre.dateLimite | date:'dd/MM/yyyy' }}
+          </p>
+
+          <div class="actions">
+
+            <a [routerLink]="['/internships', offre.idOffre]">
+              Détails
+            </a>
+
+            @if (auth.isStaff()) {
+
+              <a [routerLink]="['/internships', offre.idOffre, 'modifier']">
+                Modifier
+              </a>
+
+              @if (offre.statut === 'BROUILLON') {
+
+                <button class="publish"
+                        (click)="publier(offre.idOffre!)">
+                  Publier
+                </button>
+
+              }
+
+              <button class="delete"
+                      (click)="supprimer(offre.idOffre!)">
+                Supprimer
+              </button>
+
+            } @else if (auth.isStudent()) {
+
+              <a class="apply-btn"
+                 routerLink="/internships/candidatures"
+                 [queryParams]="{ offreId: offre.idOffre }">
+                Postuler
+              </a>
+
+            }
+
+          </div>
+
+        </article>
+
+      } @empty {
+
+        <p>Aucune offre trouvée.</p>
+
+      }
+
+    </div>
+
+  }
+
+</section>

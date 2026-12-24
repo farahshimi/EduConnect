@@ -1,0 +1,74 @@
+<div class="detail-page">
+
+  <a routerLink="/internships" class="back-link">
+    ← Retour aux offres
+  </a>
+
+  <p class="eyebrow">INTERNSHIP SERVICE · MS2</p>
+  <h1>Détails de l'offre</h1>
+
+  @if (loading) {
+    <p>Chargement de l'offre...</p>
+  }
+
+  @if (erreur) {
+    <div class="error">{{ erreur }}</div>
+  }
+
+  @if (offre; as o) {
+
+    <div class="detail-card">
+
+      <div class="card-header">
+        <div>
+          <h2>{{ o.titre }}</h2>
+          <p class="company">{{ o.entreprise }}</p>
+        </div>
+
+        <span class="status"
+              [class.published]="o.statut === 'PUBLIEE'">
+          {{ o.statut }}
+        </span>
+      </div>
+
+      <div class="info-grid">
+
+        <div class="info">
+          <span>Domaine</span>
+          <strong>{{ o.domaine }}</strong>
+        </div>
+
+        <div class="info">
+          <span>Localisation</span>
+          <strong>{{ o.localisation }}</strong>
+        </div>
+
+        <div class="info">
+          <span>Durée du stage</span>
+          <strong>{{ o.dureeMois }} mois</strong>
+        </div>
+
+        <div class="info">
+          <span>Date limite</span>
+          <strong>
+            {{ o.dateLimite | date:'dd/MM/yyyy' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <div class="description">
+        <h3>Description du stage</h3>
+        <p>{{ o.description }}</p>
+      </div>
+
+      <div class="actions">
+        <a routerLink="/internships" class="btn">
+          Retour à la liste
+        </a>
+      </div>
+
+    </div>
+  }
+
+</div>
