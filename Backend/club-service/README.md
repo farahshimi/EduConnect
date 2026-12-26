@@ -24,3 +24,29 @@ cd Backend/club-service
 - `PATCH /api/adhesions/{id}/statut`
 
 Port: `8081`
+
+## Keycloak
+
+Les endpoints `GET /api/**` sont publics. Les adhesions necessitent un utilisateur
+authentifie; les modifications administratives et le changement de statut necessitent
+le role realm `ADMIN`.
+
+Configuration locale :
+
+```properties
+spring.security.oauth2.resourceserver.jwt.issuer-uri=http://localhost:8180/realms/educonnect
+spring.security.oauth2.resourceserver.jwt.jwk-set-uri=http://localhost:8180/realms/educonnect/protocol/openid-connect/certs
+```
+
+En mode Compose, les proprietes externes du service sont fournies par le
+Config Server global depuis `Backend/config-repo/club-service.properties`.
+
+## RabbitMQ
+
+RabbitMQ tourne comme infrastructure partagee, definie dans le `docker-compose.yml`
+a la racine. Le service club conserve son client RabbitMQ car il publie
+l'evenement d'adhesion acceptee.
+
+Lorsqu'une adhesion est acceptee, le microservice publie
+`AdhesionAcceptedEvent` sur l'echange `educonnect.events` avec la cle
+`adhesion.acceptee`.
