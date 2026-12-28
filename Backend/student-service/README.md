@@ -1,7 +1,15 @@
 # Student Service Docker
 
 The Student Service can be run in Docker while Eureka and the API Gateway are
-started locally. From the repository root:
+started locally. Set local RabbitMQ credentials in PowerShell before running
+any Compose command (Compose validates variables for the whole file):
+
+```powershell
+$env:RABBITMQ_DEFAULT_USER = "educonnect"
+$env:RABBITMQ_DEFAULT_PASS = "choose-a-local-password"
+```
+
+From the repository root, start the Student Service:
 
 ```powershell
 docker compose up --build student-service
@@ -18,10 +26,23 @@ http://localhost:8090/student-service/api/etudiants
 Stop the container with `Ctrl+C`, or run `docker compose down` from the
 repository root.
 
-This compose file currently contains only the Student Service, so it does not
-replace or change any teammate's service configuration. When their Dockerfiles
-are ready, integrate those services into this shared compose file and use the
-Compose service names for inter-container communication.
+RabbitMQ is available as a shared broker in the Compose file. Set local
+development credentials as shown above, then start the broker:
+
+```powershell
+docker compose up -d rabbitmq
+```
+
+The AMQP endpoint is `localhost:5672`; the management UI is
+`http://localhost:15672`. Containers on this Compose network should connect to
+host `rabbitmq` on port `5672`. The credentials are required at startup and
+should be kept out of source control.
+
+The Student Service is not yet configured as a RabbitMQ producer or consumer.
+Each service owner should add its own AMQP dependency, exchange/queue bindings,
+and producer or listener in their service branch. Agree on event names and
+payloads before wiring services together. This keeps the broker shared without
+changing any teammate's REST endpoints or service implementation.
 
 The service currently uses its existing in-memory H2 database. Its data is
 therefore temporary and is not retained when the container is recreated.
