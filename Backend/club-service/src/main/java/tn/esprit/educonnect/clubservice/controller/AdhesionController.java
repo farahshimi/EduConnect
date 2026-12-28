@@ -3,6 +3,7 @@ package tn.esprit.educonnect.clubservice.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.educonnect.clubservice.dto.AdhesionRequest;
 import tn.esprit.educonnect.clubservice.dto.AdhesionStatusRequest;
@@ -14,7 +15,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/adhesions")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class AdhesionController {
     private final AdhesionService adhesionService;
 
@@ -38,6 +38,7 @@ public class AdhesionController {
     }
 
     @PatchMapping("/{id}/statut")
+    @PreAuthorize("hasRole('ADMIN')")
     public Adhesion updateStatus(
             @PathVariable Long id,
             @Valid @RequestBody AdhesionStatusRequest request) {
