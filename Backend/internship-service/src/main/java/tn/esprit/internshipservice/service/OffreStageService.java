@@ -1,4 +1,3 @@
-
 package tn.esprit.internshipservice.service;
 
 import lombok.RequiredArgsConstructor;
@@ -6,6 +5,7 @@ import org.springframework.stereotype.Service;
 import tn.esprit.internshipservice.entity.OffreStage;
 import tn.esprit.internshipservice.enums.StatutOffre;
 import tn.esprit.internshipservice.repository.IOffreStageRepository;
+import tn.esprit.internshipservice.event.StageEventPublisher;
 
 import java.util.List;
 
@@ -14,11 +14,20 @@ import java.util.List;
 public class OffreStageService {
 
     private final IOffreStageRepository repository;
+    private final StageEventPublisher eventPublisher;
 
     public OffreStage creerOffre(OffreStage offre) {
+
         offre.setIdOffre(null);
         offre.setStatut(StatutOffre.BROUILLON);
-        return repository.save(offre);
+
+        OffreStage offreSauvegardee = repository.save(offre);
+
+        eventPublisher.publierStageCree(
+                offreSauvegardee.getIdOffre()
+        );
+
+        return offreSauvegardee;
     }
 
     public List<OffreStage> consulterOffres() {

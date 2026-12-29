@@ -2,31 +2,90 @@
   "realm": "educonnect",
   "enabled": true,
   "sslRequired": "external",
+
   "roles": {
     "realm": [
+      { "name": "ADMIN" },
       { "name": "STUDENT" },
-      { "name": "ADMIN" }
+      { "name": "ETUDIANT" },
+      { "name": "ENSEIGNANT" },
+      { "name": "RESPONSABLE_UNIVERSITAIRE" }
     ]
   },
+
   "clients": [
     {
       "clientId": "educonnect-frontend",
       "enabled": true,
       "publicClient": true,
       "protocol": "openid-connect",
-      "redirectUris": ["http://localhost:5173/*", "http://localhost/*"],
-      "webOrigins": ["http://localhost:5173", "http://localhost"],
+
+      "redirectUris": [
+        "http://localhost:5173/*"
+      ],
+
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
+
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+
       "attributes": {
-        "pkce.code.challenge.method": "S256"
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
       },
+
       "protocolMappers": [
         {
           "name": "studentId",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-usermodel-attribute-mapper",
           "consentRequired": false,
+
+          "config": {
+            "user.attribute": "studentId",
+            "claim.name": "studentId",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+
+    {
+      "clientId": "educonnect-web",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      },
+
+      "protocolMappers": [
+        {
+          "name": "studentId",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+
           "config": {
             "user.attribute": "studentId",
             "claim.name": "studentId",
@@ -39,27 +98,95 @@
       ]
     }
   ],
+
   "users": [
     {
       "username": "admin",
+      "firstName": "Admin",
+      "lastName": "EduConnect",
+      "email": "admin@example.com",
       "enabled": true,
       "emailVerified": true,
+
       "credentials": [
-        { "type": "password", "value": "admin", "temporary": false }
+        {
+          "type": "password",
+          "value": "admin",
+          "temporary": false
+        }
       ],
-      "realmRoles": ["ADMIN"]
+
+      "realmRoles": [
+        "ADMIN"
+      ]
     },
+
     {
       "username": "student",
+      "firstName": "Ahmed",
+      "lastName": "Ben Ali",
+      "email": "student@example.com",
       "enabled": true,
       "emailVerified": true,
+
       "credentials": [
-        { "type": "password", "value": "student", "temporary": false }
+        {
+          "type": "password",
+          "value": "student",
+          "temporary": false
+        }
       ],
-      "realmRoles": ["STUDENT"],
+
+      "realmRoles": [
+        "STUDENT",
+        "ETUDIANT"
+      ],
+
       "attributes": {
         "studentId": ["1"]
       }
+    },
+
+    {
+      "username": "enseignant",
+      "firstName": "Enseignant",
+      "lastName": "EduConnect",
+      "email": "enseignant@example.com",
+      "enabled": true,
+      "emailVerified": true,
+
+      "credentials": [
+        {
+          "type": "password",
+          "value": "enseignant-demo",
+          "temporary": true
+        }
+      ],
+
+      "realmRoles": [
+        "ENSEIGNANT"
+      ]
+    },
+
+    {
+      "username": "responsable",
+      "firstName": "Responsable",
+      "lastName": "EduConnect",
+      "email": "responsable@example.com",
+      "enabled": true,
+      "emailVerified": true,
+
+      "credentials": [
+        {
+          "type": "password",
+          "value": "responsable-demo",
+          "temporary": true
+        }
+      ],
+
+      "realmRoles": [
+        "RESPONSABLE_UNIVERSITAIRE"
+      ]
     }
   ]
 }

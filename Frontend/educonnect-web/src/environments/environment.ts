@@ -7,7 +7,7 @@ export const environment = {
 
   internshipApiBaseUrl: 'http://localhost:8090/internship-service',
 
-  authMode: 'dev' as AuthMode,
+  authMode: 'keycloak' as AuthMode,
   keycloak: {
     url: 'http://localhost:8180',
     realm: 'educonnect',

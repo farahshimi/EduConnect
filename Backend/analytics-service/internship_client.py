@@ -1,12 +1,9 @@
-import httpx
-
-GATEWAY_URL = "http://localhost:8090"
+from services_client import fetch_data
 
 
-async def get_offres():
-    async with httpx.AsyncClient(timeout=10.0) as client:
-        response = await client.get(
-            f"{GATEWAY_URL}/internship-service/api/offres"
-        )
-        response.raise_for_status()
-        return response.json()
+async def get_offres(authorization=None):
+
+    return await fetch_data(
+        "/internship-service/api/offres",
+        authorization
+    )

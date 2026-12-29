@@ -1,4 +1,5 @@
 services:
+
   rabbitmq:
     image: rabbitmq:4-management
     ports:
@@ -23,6 +24,35 @@ services:
       - ./infrastructure/keycloak/educonnect-realm.json:/opt/keycloak/data/import/educonnect-realm.json:ro
     ports:
       - "8180:8080"
+
+  mysql-stages:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-educonnect}
+      MYSQL_DATABASE: educonnect_stages
+      MYSQL_USER: internship
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-educonnect}
+    volumes:
+      - stages-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -u internship -p$$MYSQL_PASSWORD educonnect_stages -e 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  postgres-analytics:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: educonnect_analytics
+      POSTGRES_USER: analytics
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-educonnect}
+    volumes:
+      - analytics-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U analytics -d educonnect_analytics"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
 
   eureka-server:
     build:
@@ -58,10 +88,14 @@ services:
     environment:
       EUREKA_URL: http://eureka-server:8761/eureka/
       EUREKA_INSTANCE_HOSTNAME: student-service
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/educonnect
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/educonnect/protocol/openid-connect/certs
     ports:
       - "8082:8082"
     depends_on:
       eureka-server:
+        condition: service_started
+      keycloak:
         condition: service_started
 
   club-service:
@@ -70,15 +104,19 @@ services:
     environment:
       EUREKA_URL: http://eureka-server:8761/eureka/
       EUREKA_INSTANCE_HOSTNAME: club-service
+
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
       RABBITMQ_USERNAME: guest
       RABBITMQ_PASSWORD: guest
+
       CONFIG_SERVER_URL: http://config-server:8888
       KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/educonnect
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/educonnect/protocol/openid-connect/certs
+
     ports:
       - "8081:8081"
+
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -91,29 +129,166 @@ services:
       student-service:
         condition: service_started
 
+  exam-service:
+    build:
+      context: ./Backend/exam-service
+
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      EUREKA_ENABLED: "true"
+
+      SECURITY_MODE: keycloak
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/educonnect
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/educonnect/protocol/openid-connect/certs
+
+      STUDENT_SERVICE_URL: http://student-service:8082
+
+      RABBITMQ_ENABLED: "true"
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+
+      CORS_ALLOWED_ORIGINS: http://localhost:4200,http://localhost:5173
+
+    ports:
+      - "8083:8083"
+
+    depends_on:
+      eureka-server:
+        condition: service_started
+      keycloak:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      student-service:
+        condition: service_started
+
+  internship-service:
+    build:
+      context: ./Backend/internship-service
+
+    environment:
+      DB_URL: jdbc:mysql://mysql-stages:3306/educonnect_stages
+      DB_USERNAME: internship
+      DB_PASSWORD: ${MYSQL_PASSWORD:-educonnect}
+
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: internship-service
+
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/educonnect
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/educonnect/protocol/openid-connect/certs
+
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+
+    ports:
+      - "8084:8084"
+
+    depends_on:
+      mysql-stages:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+
+  analytics-service:
+    build:
+      context: ./Backend/analytics-service
+
+    environment:
+      DB_HOST: postgres-analytics
+      DB_PORT: 5432
+      DB_NAME: educonnect_analytics
+      DB_USER: analytics
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-educonnect}
+
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: analytics-service
+      GATEWAY_URL: http://api-gateway:8090
+
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/educonnect
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/educonnect/protocol/openid-connect/certs
+
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+
+    ports:
+      - "8086:8086"
+
+    depends_on:
+      postgres-analytics:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      api-gateway:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+
   api-gateway:
     build:
       context: ./Backend/api-gateway
+
     environment:
       EUREKA_URL: http://eureka-server:8761/eureka/
       EUREKA_INSTANCE_HOSTNAME: api-gateway
+
+      KEYCLOAK_ISSUER_URI: http://localhost:8180/realms/educonnect
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/educonnect/protocol/openid-connect/certs
+
     ports:
       - "8090:8090"
+
     depends_on:
       eureka-server:
+        condition: service_started
+      keycloak:
         condition: service_started
       club-service:
         condition: service_started
       student-service:
         condition: service_started
+      internship-service:
+        condition: service_started
+      exam-service:
+        condition: service_started
 
   frontend:
     build:
       context: ./Frontend/educonnect-club
+
     ports:
       - "5173:80"
+
     depends_on:
       api-gateway:
         condition: service_started
       keycloak:
         condition: service_started
+
+  frontend-angular:
+    build:
+      context: ./Frontend/educonnect-web
+
+    ports:
+      - "4200:80"
+
+    depends_on:
+      api-gateway:
+        condition: service_started
+      keycloak:
+        condition: service_started
+
+volumes:
+  stages-data:
+  analytics-data:

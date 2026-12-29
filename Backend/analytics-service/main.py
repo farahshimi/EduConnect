@@ -1,13 +1,20 @@
-from fastapi import FastAPI, Header, Depends, HTTPException
+import os
+import socket
+
+from fastapi import FastAPI, APIRouter, Header, Depends, HTTPException
 from contextlib import asynccontextmanager
 from collections import Counter
 from datetime import date
 from sqlalchemy.orm import Session
+
 import py_eureka_client.eureka_client as eureka_client
 
 from database import Base, engine, get_db
 import models
+
 from reports import router, save_report
+from rabbitmq_consumer import start_consumer
+from security import require_staff
 
 from internship_client import get_offres
 from services_client import (
@@ -17,32 +24,46 @@ from services_client import (
 )
 
 
-# ==========================================
-# INITIALISATION POSTGRESQL ET EUREKA
-# ==========================================
+# INITIALISATION POSTGRESQL, EUREKA ET RABBITMQ
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
     Base.metadata.create_all(bind=engine)
 
-    await eureka_client.init_async(
-        eureka_server="http://localhost:8761/eureka/",
-        app_name="analytics-service",
-        instance_port=8086,
-        instance_host="localhost",
-        instance_ip="127.0.0.1"
+    eureka_url = os.getenv(
+        "EUREKA_URL",
+        "http://localhost:8761/eureka/"
     )
 
+    instance_host = os.getenv(
+        "EUREKA_INSTANCE_HOSTNAME",
+        "localhost"
+    )
+
+    await eureka_client.init_async(
+        eureka_server=eureka_url,
+        app_name="analytics-service",
+        instance_port=8086,
+        instance_host=instance_host,
+        instance_ip=socket.gethostbyname(instance_host)
+    )
+
+    rabbit_connection = None
+
     try:
+        rabbit_connection = await start_consumer()
         yield
+
     finally:
-        await eureka_client.stop_async()
+        try:
+            if rabbit_connection is not None:
+                await rabbit_connection.close()
+        finally:
+            await eureka_client.stop_async()
 
 
-# ==========================================
 # APPLICATION FASTAPI
-# ==========================================
 
 app = FastAPI(
     title="EduConnect - Smart Analytics",
@@ -51,11 +72,20 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-app.include_router(router)
+analytics_router = APIRouter(
+    prefix="/api/analytics",
+    dependencies=[Depends(require_staff)]
+)
+
+app.include_router(
+    router,
+    dependencies=[Depends(require_staff)]
+)
 
 
 @app.get("/")
 def home():
+
     return {
         "service": "Smart Analytics",
         "status": "UP"
@@ -67,14 +97,14 @@ def health():
     return {"status": "UP"}
 
 
-# ==========================================
 # STATISTIQUES DES STAGES
-# ==========================================
 
-@app.get("/api/analytics/internships", tags=["Stages"])
-async def internship_statistics():
+@analytics_router.get("/internships", tags=["Stages"])
+async def internship_statistics(
+    authorization: str | None = Header(default=None)
+):
 
-    offres = await get_offres()
+    offres = await get_offres(authorization)
 
     total = len(offres)
 
@@ -102,7 +132,8 @@ async def internship_statistics():
 
     durees = [
         offre["dureeMois"] for offre in offres
-        if offre["dureeMois"] > 0
+        if offre["dureeMois"] is not None
+        and offre["dureeMois"] > 0
     ]
 
     duree_moyenne = (
@@ -121,14 +152,14 @@ async def internship_statistics():
     }
 
 
-# ==========================================
 # STATISTIQUES DES ETUDIANTS
-# ==========================================
 
-@app.get("/api/analytics/students", tags=["Etudiants"])
-async def student_statistics():
+@analytics_router.get("/students", tags=["Etudiants"])
+async def student_statistics(
+    authorization: str | None = Header(default=None)
+):
 
-    etudiants = await get_etudiants()
+    etudiants = await get_etudiants(authorization)
 
     ages = []
     aujourd_hui = date.today()
@@ -171,11 +202,9 @@ async def student_statistics():
     }
 
 
-# ==========================================
 # STATISTIQUES DES EXAMENS
-# ==========================================
 
-@app.get("/api/analytics/exams", tags=["Examens"])
+@analytics_router.get("/exams", tags=["Examens"])
 async def exam_statistics(
     authorization: str | None = Header(default=None)
 ):
@@ -187,21 +216,19 @@ async def exam_statistics(
     }
 
 
-# ==========================================
 # STATISTIQUES DES CLUBS
-# ==========================================
 
-@app.get("/api/analytics/clubs", tags=["Clubs"])
-async def club_statistics():
+@analytics_router.get("/clubs", tags=["Clubs"])
+async def club_statistics(
+    authorization: str | None = Header(default=None)
+):
 
-    return await get_club_stats()
+    return await get_club_stats(authorization)
 
 
-# ==========================================
 # DASHBOARD GLOBAL
-# ==========================================
 
-@app.get("/api/analytics/dashboard", tags=["Dashboard"])
+@analytics_router.get("/dashboard", tags=["Dashboard"])
 async def global_dashboard(
     authorization: str | None = Header(default=None)
 ):
@@ -211,13 +238,16 @@ async def global_dashboard(
     fonctions = {
         "stages": internship_statistics,
         "etudiants": student_statistics,
-        "clubs": club_statistics
+        "clubs": club_statistics,
+        "examens": exam_statistics
     }
 
     for domaine, fonction in fonctions.items():
 
         try:
-            resultats[domaine] = await fonction()
+            resultats[domaine] = await fonction(
+                authorization
+            )
 
         except HTTPException as e:
             resultats[domaine] = {
@@ -230,34 +260,13 @@ async def global_dashboard(
                 "status": "INDISPONIBLE"
             }
 
-    try:
-
-        resultats["examens"] = await exam_statistics(
-            authorization
-        )
-
-    except HTTPException as e:
-
-        resultats["examens"] = {
-            "status": "INDISPONIBLE",
-            "code": e.status_code
-        }
-
-    except Exception:
-
-        resultats["examens"] = {
-            "status": "INDISPONIBLE"
-        }
-
     return resultats
 
 
-# ==========================================
 # GENERATION ET SAUVEGARDE DES RAPPORTS
-# ==========================================
 
-@app.post(
-    "/api/analytics/reports/{domaine}",
+@analytics_router.post(
+    "/reports/{domaine}",
     tags=["Rapports et Indicateurs"]
 )
 async def generate_report(
@@ -270,28 +279,50 @@ async def generate_report(
 
     if domaine == "stages":
 
-        donnees = await internship_statistics()
+        donnees = await internship_statistics(authorization)
 
     elif domaine == "etudiants":
 
-        donnees = await student_statistics()
+        donnees = await student_statistics(authorization)
 
     elif domaine == "clubs":
 
-        donnees = await club_statistics()
+        donnees = await club_statistics(authorization)
 
     elif domaine == "examens":
 
         donnees = await exam_statistics(authorization)
 
     else:
-
         raise HTTPException(
             status_code=400,
-            detail=(
-                "Domaine invalide : "
-                "stages, etudiants, clubs, examens"
-            )
+            detail="Domaine invalide : stages, etudiants, clubs, examens"
         )
 
     return save_report(db, domaine, donnees)
+
+
+# EVENEMENTS RABBITMQ
+
+@analytics_router.get("/events", tags=["RabbitMQ"])
+def get_events(db: Session = Depends(get_db)):
+
+    events = db.query(models.EvenementRecu).order_by(
+        models.EvenementRecu.date_reception.desc()
+    ).all()
+
+    return {
+        "total_evenements": len(events),
+        "evenements": [
+            {
+                "event_id": event.event_id,
+                "event_type": event.event_type,
+                "routing_key": event.routing_key,
+                "date_reception": event.date_reception
+            }
+            for event in events
+        ]
+    }
+
+
+app.include_router(analytics_router)
