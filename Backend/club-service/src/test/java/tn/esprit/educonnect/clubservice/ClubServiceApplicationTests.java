@@ -9,7 +9,9 @@ import org.springframework.boot.test.context.SpringBootTest;
         "educonnect.rabbitmq.exchange=educonnect.events",
         "educonnect.rabbitmq.adhesion-routing-key=adhesion.acceptee",
         "educonnect.rabbitmq.adhesion-queue=club.adhesion.accepted",
-        "educonnect.rabbitmq.adhesion-dlq=club.adhesion.accepted.dlq"
+        "educonnect.rabbitmq.adhesion-dlq=club.adhesion.accepted.dlq",
+        "educonnect.rabbitmq.dlx=educonnect.dlx",
+        "educonnect.rabbitmq.adhesion-dlq-routing-key=club.adhesion.accepted"
 })
 class ClubServiceApplicationTests {
     @Test

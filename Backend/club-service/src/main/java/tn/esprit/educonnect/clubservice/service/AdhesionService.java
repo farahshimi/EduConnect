@@ -2,21 +2,22 @@ package tn.esprit.educonnect.clubservice.service;
 
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.educonnect.clubservice.client.StudentClient;
 import tn.esprit.educonnect.clubservice.dto.AdhesionRequest;
 import tn.esprit.educonnect.clubservice.entity.Adhesion;
+import tn.esprit.educonnect.clubservice.entity.OutboxEvent;
 import tn.esprit.educonnect.clubservice.entity.StatutAdhesion;
 import tn.esprit.educonnect.clubservice.entity.StatutClub;
-import tn.esprit.educonnect.clubservice.event.AdhesionAcceptedEvent;
+import tn.esprit.educonnect.clubservice.event.OutboxEventCreatedEvent;
 import tn.esprit.educonnect.clubservice.exception.BadRequestException;
 import tn.esprit.educonnect.clubservice.exception.ConflictException;
 import tn.esprit.educonnect.clubservice.exception.ResourceNotFoundException;
 import tn.esprit.educonnect.clubservice.exception.ServiceUnavailableException;
 import tn.esprit.educonnect.clubservice.repository.AdhesionRepository;
+import tn.esprit.educonnect.clubservice.repository.OutboxEventRepository;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -27,13 +28,8 @@ public class AdhesionService {
     private final AdhesionRepository adhesionRepository;
     private final ClubService clubService;
     private final StudentClient studentClient;
-    private final RabbitTemplate rabbitTemplate;
-
-    @Value("${educonnect.rabbitmq.exchange}")
-    private String exchange;
-
-    @Value("${educonnect.rabbitmq.adhesion-routing-key}")
-    private String routingKey;
+    private final OutboxEventRepository outboxEventRepository;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     public List<Adhesion> getAll() {
         return adhesionRepository.findAll();
@@ -78,11 +74,22 @@ public class AdhesionService {
                 throw new BadRequestException("Le club doit etre actif");
             }
             validateStudent(adhesion.getEtudiantId());
-            publishAcceptedEvent(adhesion);
         }
 
         adhesion.setStatut(status);
-        return adhesionRepository.save(adhesion);
+        Adhesion savedAdhesion = adhesionRepository.save(adhesion);
+
+        if (status == StatutAdhesion.ACCEPTEE) {
+            OutboxEvent outboxEvent = outboxEventRepository.save(OutboxEvent.pending(
+                    savedAdhesion.getIdAdhesion(),
+                    savedAdhesion.getClub().getIdClub(),
+                    savedAdhesion.getEtudiantId(),
+                    LocalDateTime.now()));
+            applicationEventPublisher.publishEvent(
+                    new OutboxEventCreatedEvent(outboxEvent.getId()));
+        }
+
+        return savedAdhesion;
     }
 
     private void validateStudent(Long studentId) {
@@ -95,12 +102,4 @@ public class AdhesionService {
         }
     }
 
-    private void publishAcceptedEvent(Adhesion adhesion) {
-        AdhesionAcceptedEvent event = new AdhesionAcceptedEvent(
-                adhesion.getIdAdhesion(),
-                adhesion.getClub().getIdClub(),
-                adhesion.getEtudiantId(),
-                LocalDateTime.now());
-        rabbitTemplate.convertAndSend(exchange, routingKey, event);
-    }
 }
