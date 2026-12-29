@@ -1,10 +1,11 @@
 package tn.esprit.educonnect.clubservice.config;
 
-import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
+import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
+import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -15,7 +16,13 @@ public class RabbitMQConfig {
     @Bean
     TopicExchange eduConnectExchange(
             @Value("${educonnect.rabbitmq.exchange}") String exchangeName) {
-        return new TopicExchange(exchangeName);
+        return new TopicExchange(exchangeName, true, false);
+    }
+
+    @Bean
+    DirectExchange eduConnectDeadLetterExchange(
+            @Value("${educonnect.rabbitmq.dlx}") String deadLetterExchangeName) {
+        return new DirectExchange(deadLetterExchangeName, true, false);
     }
 
     @Bean
@@ -25,8 +32,13 @@ public class RabbitMQConfig {
 
     @Bean
     Queue adhesionAcceptedQueue(
-            @Value("${educonnect.rabbitmq.adhesion-queue}") String queueName) {
-        return QueueBuilder.durable(queueName).build();
+            @Value("${educonnect.rabbitmq.adhesion-queue}") String queueName,
+            @Value("${educonnect.rabbitmq.dlx}") String deadLetterExchangeName,
+            @Value("${educonnect.rabbitmq.adhesion-dlq-routing-key}") String deadLetterRoutingKey) {
+        return QueueBuilder.durable(queueName)
+                .deadLetterExchange(deadLetterExchangeName)
+                .deadLetterRoutingKey(deadLetterRoutingKey)
+                .build();
     }
 
     @Bean
@@ -43,5 +55,15 @@ public class RabbitMQConfig {
         return BindingBuilder.bind(adhesionAcceptedQueue)
                 .to(eduConnectExchange)
                 .with(routingKey);
+    }
+
+    @Bean
+    Binding adhesionAcceptedDeadLetterBinding(
+            Queue adhesionAcceptedDeadLetterQueue,
+            DirectExchange eduConnectDeadLetterExchange,
+            @Value("${educonnect.rabbitmq.adhesion-dlq-routing-key}") String deadLetterRoutingKey) {
+        return BindingBuilder.bind(adhesionAcceptedDeadLetterQueue)
+                .to(eduConnectDeadLetterExchange)
+                .with(deadLetterRoutingKey);
     }
 }
