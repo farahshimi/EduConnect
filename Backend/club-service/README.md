@@ -50,3 +50,13 @@ l'evenement d'adhesion acceptee.
 Lorsqu'une adhesion est acceptee, le microservice publie
 `AdhesionAcceptedEvent` sur l'echange `educonnect.events` avec la cle
 `adhesion.acceptee`.
+
+La publication utilise un outbox transactionnel dans la table `club_outbox`.
+L'evenement est sauvegarde dans la meme transaction que le changement de statut,
+puis envoye apres validation de la transaction. RabbitMQ doit confirmer l'envoi;
+en cas d'indisponibilite, l'evenement reste en attente et est reessaie
+periodiquement. Apres le nombre maximal de tentatives, il passe en statut
+`FAILED`.
+
+La queue `club.adhesion.accepted` est durable et utilise une DLQ
+`club.adhesion.accepted.dlq` via l'echange `educonnect.dlx`.
