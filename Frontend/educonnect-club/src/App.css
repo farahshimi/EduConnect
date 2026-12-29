@@ -1,74 +1,326 @@
-.app {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 48px 24px;
+.app-shell {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  min-height: 100vh;
 }
 
-.app header {
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 1.4rem 1rem;
+  background:
+    radial-gradient(circle at 20% 0%, rgb(99 102 241 / 22%), transparent 18rem),
+    var(--sidebar);
+  color: #dbe3f4;
+}
+
+.brand {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 32px;
+  gap: 0.7rem;
+  padding: 0.3rem 0.45rem 1.4rem;
+  color: #fff;
+  text-decoration: none;
 }
 
-.eyebrow {
-  color: #64748b;
-  font-weight: 700;
-  text-transform: uppercase;
+.brand:hover {
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #6366f1, #0f766e);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  box-shadow: 0 10px 24px rgb(79 70 229 / 38%);
+}
+
+.brand-text,
+.topbar-title,
+.user-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-text {
+  line-height: 1.2;
+}
+
+.brand-text small {
+  color: #9aa8c4;
+  font-size: 0.72rem;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.72rem 0.8rem;
+  border-radius: 11px;
+  color: #b9c4dc;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: #fff;
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  background: rgb(255 255 255 / 6%);
+}
+
+.nav-link.active {
+  background: linear-gradient(135deg, rgb(99 102 241 / 90%), rgb(79 70 229 / 75%));
+  box-shadow: 0 10px 22px rgb(30 41 89 / 35%);
+}
+
+.nav-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: rgb(255 255 255 / 8%);
+  font-size: 0.8rem;
+}
+
+.sidebar-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-top: auto;
+  padding: 1rem 0.7rem 0.2rem;
+  border-top: 1px solid rgb(255 255 255 / 9%);
+}
+
+.sidebar-label {
+  color: #7f8ba7;
+  font-size: 0.68rem;
+  font-weight: 800;
   letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sidebar-value {
+  overflow: hidden;
+  color: #fff;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-role {
+  color: #9aa8c4;
+  font-size: 0.74rem;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem clamp(1rem, 2.4vw, 2rem);
+  border-bottom: 1px solid rgb(226 231 240 / 80%);
+  background: rgb(255 255 255 / 82%);
+  backdrop-filter: blur(12px);
+}
+
+.menu-btn {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.1rem;
+}
+
+.topbar-title {
+  line-height: 1.25;
+}
+
+.topbar-title span {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-left: auto;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.user-text {
+  line-height: 1.2;
+}
+
+.user-text strong {
+  max-width: 180px;
+  overflow: hidden;
+  font-size: 0.86rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-text small {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.content {
+  padding: clamp(1rem, 2.4vw, 2rem);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.page-header p {
+  max-width: 68ch;
+  margin-top: 0.35rem;
+  color: var(--muted);
 }
 
 .club-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 1rem;
 }
 
 .club-card {
   display: flex;
   min-height: 220px;
   flex-direction: column;
-  padding: 24px;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  background: white;
-  color: #0f172a;
-  box-shadow: 0 12px 32px rgb(15 23 42 / 8%);
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: clamp(1.1rem, 2vw, 1.6rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
 }
 
-.club-card > span {
-  color: #2563eb;
-  font-size: 0.78rem;
-  font-weight: 800;
+.club-description {
+  color: var(--text-soft);
 }
 
 .club-card footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
   margin-top: auto;
 }
 
-.club-card button,
-.app header button {
-  border: 0;
-  border-radius: 8px;
-  padding: 10px 14px;
-  background: #2563eb;
-  color: white;
-  cursor: pointer;
+.loading-block,
+.empty {
+  min-height: 180px;
 }
 
-.club-card button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+.backdrop {
+  display: none;
 }
 
-.active { color: #15803d; }
-.inactive { color: #b91c1c; }
-.error {
-  border-radius: 8px;
-  padding: 12px;
-  background: #fee2e2;
-  color: #991b1b;
+@media (max-width: 900px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: fixed;
+    z-index: 60;
+    inset: 0 auto 0 0;
+    width: min(280px, 84vw);
+    transform: translateX(-102%);
+    transition: transform 180ms ease;
+  }
+
+  .nav-open .sidebar {
+    transform: translateX(0);
+  }
+
+  .backdrop {
+    position: fixed;
+    z-index: 55;
+    inset: 0;
+    border: 0;
+    background: rgb(8 13 25 / 45%);
+    backdrop-filter: blur(2px);
+  }
+
+  .nav-open .backdrop {
+    display: block;
+  }
+
+  .menu-btn {
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .user-text,
+  .topbar-title span {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .content {
+    padding: 0.85rem;
+  }
+
+  .club-card footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }

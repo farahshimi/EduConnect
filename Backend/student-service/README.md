@@ -1,23 +1,22 @@
 # Student Service Docker
 
-The Student Service can be run in Docker while Eureka and the API Gateway are
-started locally. Set local RabbitMQ credentials in PowerShell before running
-any Compose command (Compose validates variables for the whole file):
+The Student Service and its supporting services can be started from the
+repository root. For local development, set RabbitMQ credentials before
+starting Compose so all services use the same broker account:
 
 ```powershell
 $env:RABBITMQ_DEFAULT_USER = "educonnect"
 $env:RABBITMQ_DEFAULT_PASS = "choose-a-local-password"
-```
-
-From the repository root, start the Student Service:
-
-```powershell
 docker compose up --build student-service
 ```
 
-The container publishes port `8082` and registers with the local Eureka server
-at `http://localhost:8761/eureka/`. Start Eureka before starting the container.
-The Gateway can then route requests to the registered service, for example:
+The Compose file uses `educonnect` as a development-only default if these
+variables are not set. Do not use the default credentials outside local
+development.
+
+The container publishes port `8082` and registers with the Eureka server on the
+Compose network. The Gateway can then route requests to the registered service,
+for example:
 
 ```text
 http://localhost:8090/student-service/api/etudiants
@@ -26,8 +25,8 @@ http://localhost:8090/student-service/api/etudiants
 Stop the container with `Ctrl+C`, or run `docker compose down` from the
 repository root.
 
-RabbitMQ is available as a shared broker in the Compose file. Set local
-development credentials as shown above, then start the broker:
+RabbitMQ is available as a shared broker in the Compose file. Start the broker
+with the configured credentials:
 
 ```powershell
 docker compose up -d rabbitmq
@@ -35,8 +34,8 @@ docker compose up -d rabbitmq
 
 The AMQP endpoint is `localhost:5672`; the management UI is
 `http://localhost:15672`. Containers on this Compose network should connect to
-host `rabbitmq` on port `5672`. The credentials are required at startup and
-should be kept out of source control.
+host `rabbitmq` on port `5672`. The broker data is persisted in the
+`rabbitmq-data` volume.
 
 The Student Service is not yet configured as a RabbitMQ producer or consumer.
 Each service owner should add its own AMQP dependency, exchange/queue bindings,

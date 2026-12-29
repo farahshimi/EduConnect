@@ -117,13 +117,31 @@ async def start_consumer():
     )
 
     club_queue = await channel.declare_queue(
-        "club.adhesion.accepted",
-        durable=True
+        "analytics.club.adhesion.accepted",
+        durable=True,
+        arguments={
+            "x-dead-letter-exchange": "educonnect.dlx",
+            "x-dead-letter-routing-key": "analytics.club.adhesion.accepted",
+        },
     )
 
     await club_queue.bind(
         club_exchange,
         routing_key="adhesion.acceptee"
+    )
+
+    dead_letter_exchange = await channel.declare_exchange(
+        "educonnect.dlx",
+        aio_pika.ExchangeType.DIRECT,
+        durable=True
+    )
+    dead_letter_queue = await channel.declare_queue(
+        "analytics.club.adhesion.accepted.dlq",
+        durable=True
+    )
+    await dead_letter_queue.bind(
+        dead_letter_exchange,
+        routing_key="analytics.club.adhesion.accepted"
     )
 
     # Start all three consumers

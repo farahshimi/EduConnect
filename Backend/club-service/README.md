@@ -60,3 +60,6 @@ periodiquement. Apres le nombre maximal de tentatives, il passe en statut
 
 La queue `club.adhesion.accepted` est durable et utilise une DLQ
 `club.adhesion.accepted.dlq` via l'echange `educonnect.dlx`.
+Le consommateur Analytics utilise sa propre queue durable
+`analytics.club.adhesion.accepted` (avec sa DLQ dédiée), afin d'éviter une
+redéclaration de la queue du club avec des arguments RabbitMQ incompatibles.
