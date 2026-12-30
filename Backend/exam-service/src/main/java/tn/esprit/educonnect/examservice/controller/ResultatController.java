@@ -37,7 +37,10 @@ public class ResultatController {
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ENSEIGNANT','ADMIN')")
-    @Operation(summary = "Saisir une note")
+    @Operation(
+            summary = "Saisir une note",
+            description = "Avant l'enregistrement, Exam appelle Student de façon synchrone pour vérifier l'existence de l'étudiant et son dossier/classe."
+    )
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Résultat créé"),
             @ApiResponse(responseCode = "400", description = "Note hors bornes ou classe incompatible"),

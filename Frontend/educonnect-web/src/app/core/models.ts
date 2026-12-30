@@ -14,6 +14,12 @@ export interface Examen {
   typeExamen: TypeExamen;
 }
 
+export interface EtudiantExamensResponse {
+  etudiantId: number;
+  classe: string;
+  examens: Examen[];
+}
+
 export interface ExamenRequest {
   matiere: string;
   dateExamen: string;

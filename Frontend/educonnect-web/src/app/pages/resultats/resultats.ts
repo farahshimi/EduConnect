@@ -1,7 +1,7 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { messageErreur } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
 import { ExamenApiService } from '../../core/examen-api.service';
@@ -21,9 +21,11 @@ export class ResultatsPage implements OnInit {
   private readonly resultatApi = inject(ResultatApiService);
   private readonly notifications = inject(NotificationService);
   private readonly fb = inject(FormBuilder);
+  private readonly route = inject(ActivatedRoute);
 
   protected readonly examens = signal<Examen[]>([]);
   protected readonly examenSelectionne = signal<number | null>(null);
+  protected readonly etudiantContexte = signal<number | null>(null);
   protected readonly resultats = signal<Resultat[]>([]);
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
@@ -54,6 +56,11 @@ export class ResultatsPage implements OnInit {
 
   ngOnInit(): void {
     if (this.auth.isStaff()) {
+      const etudiantId = Number(this.route.snapshot.queryParamMap.get('etudiantId'));
+      if (Number.isInteger(etudiantId) && etudiantId > 0) {
+        this.etudiantContexte.set(etudiantId);
+        this.form.controls.etudiantId.setValue(String(etudiantId));
+      }
       this.chargerExamens();
     } else {
       this.chargerResultatsEtudiant();
@@ -166,7 +173,10 @@ export class ResultatsPage implements OnInit {
 
   protected annulerEdition(): void {
     this.editingId.set(null);
-    this.form.patchValue({ etudiantId: '', note: 12 });
+    this.form.patchValue({
+      etudiantId: this.etudiantContexte() === null ? '' : String(this.etudiantContexte()),
+      note: 12
+    });
   }
 
   protected publier(resultat: Resultat): void {
