@@ -1,5 +1,3 @@
-
-
 .dashboard-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.75fr);
@@ -17,17 +15,11 @@
   gap: 0.8rem;
 }
 
-.repartition {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  margin-top: 0.4rem;
-}
-
 .rep-row {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.4rem;
+  padding: 0.3rem 0;
 }
 
 .rep-head {
@@ -37,49 +29,16 @@
   gap: 0.5rem;
 }
 
-.side-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.result-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.result-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.7rem;
-  padding: 0.65rem 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.result-list li:last-child {
-  border-bottom: none;
-}
-
-.result-list div {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
+.rep-head span {
+  overflow-wrap: anywhere;
 }
 
 .note {
-  display: grid;
-  place-items: center;
   min-width: 54px;
   padding: 0.3rem 0.5rem;
   border-radius: 9px;
-  background: var(--surface-muted);
+  text-align: center;
   font-weight: 800;
-  font-variant-numeric: tabular-nums;
 }
 
 .note-ok {
@@ -92,10 +51,102 @@
   color: var(--danger);
 }
 
+.toolbar code {
+  overflow-wrap: anywhere;
+}
+
+/* ANALYTICS DU CAMPUS */
+
+.campus-section {
+  display: grid;
+  gap: 1rem;
+}
+
+.campus-kpis .stat-value {
+  color: var(--primary);
+}
+
+.campus-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.campus-chart {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 0.8rem;
+}
+
+.campus-chart h3 {
+  color: var(--text);
+  font-size: 1.05rem;
+}
+
+.campus-chart .progress {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-deep);
+  overflow: hidden;
+}
+
+.campus-chart .progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+.status-chart .progress > span {
+  background: var(--accent);
+}
+
+.age-chart .progress > span {
+  background: var(--success);
+}
+
+.club-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-top: 0.5rem;
+}
+
+.club-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+
+.club-metrics span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.club-metrics strong {
+  font-size: 1.8rem;
+  color: var(--primary);
+}
+
 @media (max-width: 1050px) {
   .dashboard-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.toolbar code { overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+  .campus-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .club-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

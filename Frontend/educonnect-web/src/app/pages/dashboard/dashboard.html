@@ -1,207 +1,525 @@
 <div class="page">
+
   <header class="page-header">
     <div>
       <span class="eyebrow">Vue d'ensemble</span>
       <h1>Tableau de bord</h1>
-      <p>
-        @if (auth.isStaff()) {
-          Suivez l'activité des examens, les publications et les indicateurs de réussite.
-        } @else {
-          Consultez vos résultats publiés et les prochains examens de votre classe.
-        }
-      </p>
+      <p>Suivez les activités et les statistiques du campus.</p>
     </div>
+
     <div class="page-actions">
-      <button class="btn btn-ghost" type="button" [disabled]="loading()" (click)="rafraichir()">Actualiser</button>
+      <button class="btn btn-ghost"
+              type="button"
+              [disabled]="loading()"
+              (click)="rafraichir()">
+        Actualiser
+      </button>
+
       @if (auth.canGrade()) {
-        <a class="btn btn-primary" routerLink="/examens/nouveau">+ Planifier un examen</a>
+      <a class="btn btn-primary" routerLink="/examens/nouveau">
+        + Planifier un examen
+      </a>
       } @else {
-        <a class="btn btn-primary" routerLink="/resultats">{{ auth.isStaff() ? 'Résultats' : 'Mes résultats' }}</a>
+      <a class="btn btn-primary" routerLink="/resultats">
+        {{ auth.isStaff() ? 'Résultats' : 'Mes résultats' }}
+      </a>
       }
     </div>
   </header>
 
+  <!-- ANALYTICS DU CAMPUS -->
+
+  @if (auth.isStaff()) {
+
+  <section class="campus-section">
+
+    <div class="section-head">
+      <div>
+        <h2>Analytics du campus</h2>
+        <p class="muted">Indicateurs agrégés par Smart Analytics</p>
+      </div>
+    </div>
+
+    @if (campusError()) {
+
+    <div class="alert alert-error">
+      Les données Analytics sont indisponibles.
+    </div>
+
+    } @else if (campus(); as data) {
+
+    <div class="stats-grid campus-kpis">
+
+      <article class="stat-card">
+        <span class="stat-label">Total étudiants</span>
+        <strong class="stat-value">
+          {{ data.etudiants.total_etudiants ?? '—' }}
+        </strong>
+        <span class="stat-hint">
+              Âge moyen :
+              {{ data.etudiants.age_moyen ?? '—' }} ans
+            </span>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-label">Offres de stage</span>
+        <strong class="stat-value">
+          {{ data.stages.total_offres ?? '—' }}
+        </strong>
+        <span class="stat-hint">
+              {{ data.stages.offres_publiees ?? '—' }} publiées
+            </span>
+      </article>
+
+      <article class="stat-card accent">
+        <span class="stat-label">Clubs actifs</span>
+        <strong class="stat-value">
+          {{ data.clubs.clubsActifs ?? '—' }}
+        </strong>
+        <span class="stat-hint">
+              Sur {{ data.clubs.nombreClubs ?? '—' }} clubs
+            </span>
+      </article>
+
+      <article class="stat-card warning">
+        <span class="stat-label">Examens accessibles</span>
+        <strong class="stat-value">
+          {{ data.examens.total_examens_accessibles ?? '—' }}
+        </strong>
+        <span class="stat-hint">Selon vos autorisations</span>
+      </article>
+
+    </div>
+
+    <div class="campus-charts">
+
+      <!-- GRAPHIQUE DES DOMAINES -->
+
+      <article class="card card-pad campus-chart">
+
+        <h3>Offres de stage par domaine</h3>
+        <p class="muted">Répartition des offres</p>
+
+        @if (domaineBars(); as bars) {
+
+        @for (bar of bars; track bar.label) {
+
+        <div class="rep-row">
+          <div class="rep-head">
+            <span>{{ bar.label }}</span>
+            <strong>{{ bar.value }}</strong>
+          </div>
+          <div class="progress">
+            <span [style.width.%]="bar.width"></span>
+          </div>
+        </div>
+
+        } @empty {
+        <p class="muted">Aucune offre de stage.</p>
+        }
+
+        } @else {
+        <p class="muted">Données indisponibles.</p>
+        }
+
+      </article>
+
+      <!-- STATUT DES OFFRES -->
+
+      <article class="card card-pad campus-chart status-chart">
+
+        <h3>Statut des offres de stage</h3>
+        <p class="muted">Publiées, brouillons et clôturées</p>
+
+        @if (statutBars(); as bars) {
+
+        @for (bar of bars; track bar.label) {
+
+        <div class="rep-row">
+          <div class="rep-head">
+            <span>{{ bar.label }}</span>
+            <strong>{{ bar.value }}</strong>
+          </div>
+          <div class="progress">
+            <span [style.width.%]="bar.width"></span>
+          </div>
+        </div>
+
+        }
+
+        } @else {
+        <p class="muted">Données indisponibles.</p>
+        }
+
+        @if (data.stages.total_offres &&
+        data.stages.duree_moyenne_mois != null) {
+        <p class="muted">
+          Durée moyenne :
+          {{ data.stages.duree_moyenne_mois | number:'1.0-2' }}
+          mois
+        </p>
+        }
+
+      </article>
+
+      <!-- AGES DES ETUDIANTS -->
+
+      <article class="card card-pad campus-chart age-chart">
+
+        <h3>Répartition des étudiants par âge</h3>
+        <p class="muted">Tranches d'âge</p>
+
+        @if (ageBars(); as bars) {
+
+        @for (bar of bars; track bar.label) {
+
+        <div class="rep-row">
+          <div class="rep-head">
+            <span>{{ bar.label }}</span>
+            <strong>{{ bar.value }}</strong>
+          </div>
+          <div class="progress">
+            <span [style.width.%]="bar.width"></span>
+          </div>
+        </div>
+
+        }
+
+        } @else {
+        <p class="muted">Données indisponibles.</p>
+        }
+
+      </article>
+
+      <!-- STATISTIQUES DES CLUBS -->
+
+      <article class="card card-pad campus-chart">
+
+        <h3>Activité des clubs</h3>
+        <p class="muted">Demandes et adhésions</p>
+
+        <div class="club-metrics">
+
+          <div>
+            <span>Nombre de demandes</span>
+            <strong>
+              {{ data.clubs.nombreDemandes ?? '—' }}
+            </strong>
+          </div>
+
+          <div>
+            <span>Adhésions acceptées</span>
+            <strong>
+              {{ data.clubs.adhesionsAcceptees ?? '—' }}
+            </strong>
+          </div>
+
+        </div>
+
+      </article>
+
+    </div>
+
+    } @else {
+
+    <div class="loading-block">
+      <span class="spinner"></span>
+      Chargement des indicateurs Analytics…
+    </div>
+
+    }
+
+  </section>
+
+  }
+
   @if (error()) {
-    <div class="alert alert-error">{{ error() }}</div>
+  <div class="alert alert-error">{{ error() }}</div>
   }
 
   @if (loading()) {
-    <div class="loading-block">
-      <span class="spinner"></span>
-      <span>Chargement du tableau de bord…</span>
-    </div>
+
+  <div class="loading-block">
+    <span class="spinner"></span>
+    Chargement du tableau de bord…
+  </div>
+
   } @else if (!error()) {
-    @if (auth.isStaff()) {
-      <section class="card card-pad toolbar" aria-label="Activité du campus" aria-live="polite">
-        @if (campus(); as data) {
-          <strong>Vie du campus</strong>
-          <span>Étudiants · {{ data.etudiants.total_etudiants ?? 'Indisponible' }}</span>
-          <span>Clubs actifs · {{ data.clubs.clubsActifs ?? 'Indisponible' }}</span>
-          <span>Offres publiées · {{ data.stages.offres_publiees ?? 'Indisponible' }}</span>
-        } @else {
-          {{ campusError() ? 'Indicateurs du campus indisponibles' : 'Chargement des indicateurs…' }}
-        }
-      </section>
-      <section class="card card-pad toolbar" aria-label="Publications reçues par Analytics" aria-live="polite">
-        <strong>Résultats reçus par Analytics</strong>
-        @if (publications(); as bilan) {
-          @if (bilan.dernier) {
-            <span>Total · {{ bilan.total }}</span>
-            <span>Dernier événement · <code>{{ bilan.dernier }}</code></span>
-          } @else {
-            <span>Aucune publication reçue</span>
-          }
-        } @else {
-          <span>{{ publicationsError() ? 'Suivi indisponible' : 'Chargement des publications…' }}</span>
-        }
-      </section>
-      <section class="stats-grid">
-        <article class="stat-card">
-          <span class="stat-label">Examens planifiés</span>
-          <strong class="stat-value">{{ statistiques()?.nombreExamens ?? 0 }}</strong>
-          <span class="stat-hint">{{ statistiques()?.nombreExamensAVenir ?? 0 }} à venir</span>
-        </article>
-        <article class="stat-card accent">
-          <span class="stat-label">Résultats saisis</span>
-          <strong class="stat-value">{{ statistiques()?.nombreResultats ?? 0 }}</strong>
-          <span class="stat-hint">{{ statistiques()?.nombreResultatsPublies ?? 0 }} publiés</span>
-        </article>
-        <article class="stat-card">
-          <span class="stat-label">Taux de réussite</span>
-          <strong class="stat-value">{{ (statistiques()?.tauxReussiteGlobal ?? 0) | number: '1.0-2' }}%</strong>
-          <span class="stat-hint">Notes publiées ≥ 10/20</span>
-        </article>
-        <article class="stat-card warning">
-          <span class="stat-label">Moyenne générale</span>
-          <strong class="stat-value">
-            {{ statistiques()?.moyenneGlobale != null ? (statistiques()?.moyenneGlobale | number: '1.2-2') : '—' }}
-          </strong>
-          <span class="stat-hint">Toutes notes confondues</span>
-        </article>
-      </section>
+
+  @if (auth.isStaff()) {
+
+  <!-- EVENEMENTS RABBITMQ -->
+
+  <section class="card card-pad toolbar">
+
+    <strong>Résultats reçus par Analytics</strong>
+
+    @if (publications(); as bilan) {
+
+    @if (bilan.dernier) {
+    <span>Total : {{ bilan.total }}</span>
+    <span>
+              Dernier événement :
+              <code>{{ bilan.dernier }}</code>
+            </span>
     } @else {
-      <section class="stats-grid">
-        <article class="stat-card">
-          <span class="stat-label">Mes résultats publiés</span>
-          <strong class="stat-value">{{ resultatsPublies().length }}</strong>
-          <span class="stat-hint">sur {{ resultats().length }} résultat(s)</span>
-        </article>
-        <article class="stat-card accent">
-          <span class="stat-label">Ma moyenne</span>
-          <strong class="stat-value">
-            {{ moyennePersonnelle() !== null ? (moyennePersonnelle() | number: '1.2-2') : '—' }}
-          </strong>
-          <span class="stat-hint">Moyenne des notes publiées</span>
-        </article>
-        <article class="stat-card warning">
-          <span class="stat-label">Examens de ma classe</span>
-          <strong class="stat-value">{{ examens().length }}</strong>
-          <span class="stat-hint">{{ auth.classe() }}</span>
-        </article>
-      </section>
+    <span>Aucune publication reçue</span>
     }
 
-    <div class="dashboard-grid">
-      <section class="card card-pad">
-        <div class="section-head">
-          <div>
-            <h2>Examens à venir</h2>
-            <p class="muted">Les prochains créneaux planifiés.</p>
-          </div>
-          <a routerLink="/examens">Tout voir →</a>
+    } @else {
+    <span>
+            {{ publicationsError()
+                ? 'Suivi indisponible'
+                : 'Chargement des publications…' }}
+          </span>
+    }
+
+  </section>
+
+  <!-- STATISTIQUES DES EXAMENS -->
+
+  <section class="stats-grid">
+
+    <article class="stat-card">
+      <span class="stat-label">Examens planifiés</span>
+      <strong class="stat-value">
+        {{ statistiques()?.nombreExamens ?? 0 }}
+      </strong>
+      <span class="stat-hint">
+            {{ statistiques()?.nombreExamensAVenir ?? 0 }} à venir
+          </span>
+    </article>
+
+    <article class="stat-card accent">
+      <span class="stat-label">Résultats saisis</span>
+      <strong class="stat-value">
+        {{ statistiques()?.nombreResultats ?? 0 }}
+      </strong>
+      <span class="stat-hint">
+            {{ statistiques()?.nombreResultatsPublies ?? 0 }} publiés
+          </span>
+    </article>
+
+    <article class="stat-card">
+      <span class="stat-label">Taux de réussite</span>
+      <strong class="stat-value">
+        {{ (statistiques()?.tauxReussiteGlobal ?? 0)
+        | number:'1.0-2' }}%
+      </strong>
+      <span class="stat-hint">Notes publiées ≥ 10/20</span>
+    </article>
+
+    <article class="stat-card warning">
+      <span class="stat-label">Moyenne générale</span>
+      <strong class="stat-value">
+        {{ statistiques()?.moyenneGlobale != null
+        ? (statistiques()?.moyenneGlobale | number:'1.2-2')
+        : '—' }}
+      </strong>
+      <span class="stat-hint">Toutes notes confondues</span>
+    </article>
+
+  </section>
+
+  } @else {
+
+  <!-- ESPACE ETUDIANT -->
+
+  <section class="stats-grid">
+
+    <article class="stat-card">
+      <span class="stat-label">Mes résultats publiés</span>
+      <strong class="stat-value">
+        {{ resultatsPublies().length }}
+      </strong>
+    </article>
+
+    <article class="stat-card accent">
+      <span class="stat-label">Ma moyenne</span>
+      <strong class="stat-value">
+        {{ moyennePersonnelle() !== null
+        ? (moyennePersonnelle() | number:'1.2-2')
+        : '—' }}
+      </strong>
+    </article>
+
+    <article class="stat-card warning">
+      <span class="stat-label">Examens de ma classe</span>
+      <strong class="stat-value">
+        {{ examens().length }}
+      </strong>
+      <span class="stat-hint">{{ auth.classe() }}</span>
+    </article>
+
+  </section>
+
+  }
+
+  <!-- PROCHAINS EXAMENS -->
+
+  <div class="dashboard-grid">
+
+    <section class="card card-pad">
+
+      <div class="section-head">
+        <div>
+          <h2>Examens à venir</h2>
+          <p class="muted">Les prochains créneaux planifiés.</p>
+        </div>
+        <a routerLink="/examens">Tout voir →</a>
+      </div>
+
+      @if (prochainsExamens().length === 0) {
+
+      <div class="empty">
+        <strong>Aucun examen planifié</strong>
+      </div>
+
+      } @else {
+
+      <div class="table-wrap">
+        <table>
+
+          <thead>
+          <tr>
+            <th>Matière</th>
+            <th>Date</th>
+            <th>Horaire</th>
+            <th>Classe</th>
+            <th>Type</th>
+          </tr>
+          </thead>
+
+          <tbody>
+
+          @for (examen of prochainsExamens();
+          track examen.idExamen) {
+
+          <tr>
+            <td>
+              <a [routerLink]="['/examens', examen.idExamen]">
+                <strong>{{ examen.matiere }}</strong>
+              </a>
+              <div class="muted small">{{ examen.salle }}</div>
+            </td>
+
+            <td>
+              {{ examen.dateExamen | date:'dd/MM/yyyy' }}
+            </td>
+
+            <td>
+              {{ examen.heureDebut.slice(0, 5) }}
+              –
+              {{ examen.heureFin.slice(0, 5) }}
+            </td>
+
+            <td>
+              <span class="chip">{{ examen.classe }}</span>
+            </td>
+
+            <td>
+                      <span class="badge"
+                            [class]="typeClass(examen.typeExamen)">
+                        {{ examen.typeExamen }}
+                      </span>
+            </td>
+          </tr>
+
+          }
+
+          </tbody>
+
+        </table>
+      </div>
+
+      }
+
+    </section>
+
+    @if (auth.isStaff()) {
+
+    <aside class="card card-pad side-card">
+
+      <h2>Répartition par type</h2>
+      <p class="muted">Volume d'examens par catégorie.</p>
+
+      @for (type of typesExamen; track type) {
+
+      <div class="rep-row">
+
+        <div class="rep-head">
+                <span class="badge" [class]="typeClass(type)">
+                  {{ type }}
+                </span>
+          <strong>
+            {{ statistiques()?.repartitionParType?.[type] ?? 0 }}
+          </strong>
         </div>
 
-        @if (prochainsExamens().length === 0) {
-          <div class="empty">
-            <strong>Aucun examen planifié</strong>
-            <span>Créez un examen pour commencer.</span>
-          </div>
-        } @else {
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Matière</th>
-                  <th>Date</th>
-                  <th>Horaire</th>
-                  <th>Classe</th>
-                  <th>Type</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (examen of prochainsExamens(); track examen.idExamen) {
-                  <tr>
-                    <td>
-                      <a [routerLink]="['/examens', examen.idExamen]"><strong>{{ examen.matiere }}</strong></a>
-                      <div class="muted small">{{ examen.salle }}</div>
-                    </td>
-                    <td class="mono">{{ examen.dateExamen | date: 'dd/MM/yyyy' }}</td>
-                    <td class="mono">{{ examen.heureDebut.slice(0, 5) }} – {{ examen.heureFin.slice(0, 5) }}</td>
-                    <td><span class="chip">{{ examen.classe }}</span></td>
-                    <td><span class="badge" [class]="typeClass(examen.typeExamen)">{{ examen.typeExamen }}</span></td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-      </section>
+        <div class="progress">
+                <span
+                  [style.width.%]="statistiques()?.nombreExamens
+                    ? ((statistiques()?.repartitionParType?.[type] ?? 0)
+                       / (statistiques()?.nombreExamens ?? 1)) * 100
+                    : 0">
+                </span>
+        </div>
 
-      @if (auth.isStaff()) {
-        <aside class="card card-pad side-card">
-          <h2>Répartition par type</h2>
-          <p class="muted">Volume d'examens par catégorie.</p>
-          <div class="repartition">
-            @for (type of typesExamen; track type) {
-              <div class="rep-row">
-                <div class="rep-head">
-                  <span class="badge" [class]="typeClass(type)">{{ type }}</span>
-                  <strong class="mono">{{ statistiques()?.repartitionParType?.[type] ?? 0 }}</strong>
-                </div>
-                <div class="progress">
-                  <span
-                    [style.width.%]="statistiques()?.nombreExamens ? ((statistiques()?.repartitionParType?.[type] ?? 0) / (statistiques()?.nombreExamens ?? 1)) * 100 : 0"
-                  ></span>
-                </div>
-              </div>
-            }
-          </div>
+      </div>
 
-          <hr class="divider" />
-
-          <div class="side-actions">
-            <a class="btn btn-primary btn-sm" routerLink="/resultats">{{ auth.canGrade() ? 'Saisir des notes' : 'Consulter les notes' }}</a>
-            <a class="btn btn-ghost btn-sm" routerLink="/statistiques">Voir les statistiques</a>
-          </div>
-        </aside>
-      } @else {
-        <aside class="card card-pad side-card">
-          <h2>Mes derniers résultats</h2>
-          <p class="muted">Seules les notes publiées sont affichées.</p>
-
-          @if (resultatsPublies().length === 0) {
-            <div class="empty">
-              <strong>Aucune note publiée</strong>
-              <span>Vos résultats apparaîtront après publication.</span>
-            </div>
-          } @else {
-            <ul class="result-list">
-              @for (resultat of resultatsPublies().slice(0, 5); track resultat.idResultat) {
-                <li>
-                  <div>
-                    <strong>{{ resultat.matiere }}</strong>
-                    <span class="muted small">{{ resultat.dateExamen | date: 'dd/MM/yyyy' }}</span>
-                  </div>
-                  <span class="note" [class.note-ok]="resultat.note >= 10" [class.note-ko]="resultat.note < 10">
-                    {{ resultat.note | number: '1.2-2' }}
-                  </span>
-                </li>
-              }
-            </ul>
-            <a class="btn btn-ghost btn-sm" routerLink="/resultats">Voir tous mes résultats</a>
-          }
-        </aside>
       }
-    </div>
+
+      <a class="btn btn-primary" routerLink="/resultats">
+        {{ auth.canGrade() ? 'Saisir des notes' : 'Consulter les notes' }}
+      </a>
+
+      <a class="btn btn-ghost" routerLink="/statistiques">
+        Voir les statistiques
+      </a>
+
+    </aside>
+
+    } @else {
+
+    <aside class="card card-pad side-card">
+
+      <h2>Mes derniers résultats</h2>
+      <p class="muted">Seules les notes publiées sont affichées.</p>
+
+      @for (resultat of resultatsPublies().slice(0, 5);
+      track resultat.idResultat) {
+
+      <div class="rep-head">
+        <div>
+          <strong>{{ resultat.matiere }}</strong>
+          <div class="muted small">
+            {{ resultat.dateExamen | date:'dd/MM/yyyy' }}
+          </div>
+        </div>
+
+        <strong class="note"
+                [class.note-ok]="resultat.note >= 10"
+                [class.note-ko]="resultat.note < 10">
+
+          {{ resultat.note | number:'1.2-2' }}
+
+        </strong>
+      </div>
+
+      } @empty {
+      <p class="muted">Aucune note publiée.</p>
+      }
+
+      <a class="btn btn-ghost" routerLink="/resultats">
+        Voir tous mes résultats
+      </a>
+
+    </aside>
+
+    }
+
+  </div>
+
   }
+
 </div>
