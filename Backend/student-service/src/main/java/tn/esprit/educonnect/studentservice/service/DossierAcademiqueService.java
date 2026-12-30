@@ -4,6 +4,7 @@ package tn.esprit.educonnect.studentservice.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.educonnect.studentservice.entity.*;
+import tn.esprit.educonnect.studentservice.exception.DossierAcademiqueNotFoundException;
 import tn.esprit.educonnect.studentservice.repository.*;
 
 import java.util.Optional;
@@ -34,8 +35,7 @@ public class DossierAcademiqueService {
     public DossierAcademique getByEtudiant(Long etudiantId) {
         return dossierRepository
                 .findByEtudiant_IdEtudiant(etudiantId)
-                .orElseThrow(() ->
-                        new RuntimeException("Dossier introuvable"));
+                .orElseThrow(() -> new DossierAcademiqueNotFoundException(etudiantId));
     }
 
     public DossierAcademique update(Long id,

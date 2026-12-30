@@ -36,6 +36,23 @@ public class ApiExceptionHandler {
         return response(HttpStatus.NOT_FOUND, "ETUDIANT_INTROUVABLE", exception.getMessage(), request, Map.of());
     }
 
+    @ExceptionHandler(DossierAcademiqueNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleDossierNotFound(
+            DossierAcademiqueNotFoundException exception,
+            HttpServletRequest request
+    ) {
+        return response(HttpStatus.NOT_FOUND, "DOSSIER_ACADEMIQUE_INTROUVABLE", exception.getMessage(), request, Map.of());
+    }
+
+    @ExceptionHandler(ExamServiceUnavailableException.class)
+    public ResponseEntity<ApiErrorResponse> handleExamServiceUnavailable(
+            ExamServiceUnavailableException exception,
+            HttpServletRequest request
+    ) {
+        log.error("Synchronous call to Exam Service failed on {}: {}", request.getRequestURI(), exception.getMessage());
+        return response(HttpStatus.SERVICE_UNAVAILABLE, "EXAM_SERVICE_INDISPONIBLE", exception.getMessage(), request, Map.of());
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiErrorResponse> handleDataConflict(
             DataIntegrityViolationException exception,

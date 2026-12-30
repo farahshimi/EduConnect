@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 import {
   DossierAcademique,
   DossierAcademiqueRequest,
+  EtudiantExamensResponse,
   Etudiant,
   EtudiantRequest
 } from './models';
@@ -45,6 +46,12 @@ export class StudentApiService {
   dossier(idEtudiant: number): Observable<DossierAcademique> {
     return this.http.get<DossierAcademique>(
       `${environment.gatewayBaseUrl}/student-service/api/etudiants/${idEtudiant}/dossier`
+    );
+  }
+
+  examensPourEtudiant(idEtudiant: number): Observable<EtudiantExamensResponse> {
+    return this.http.get<EtudiantExamensResponse>(
+      `${this.baseUrl}/${idEtudiant}/examens`
     );
   }
 

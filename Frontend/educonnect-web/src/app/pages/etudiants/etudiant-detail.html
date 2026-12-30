@@ -65,7 +65,22 @@
             }
           </div>
           @if (dossier()) {
-            <button class="btn btn-danger btn-sm" type="button" (click)="supprimerDossier()">Supprimer</button>
+            <div class="page-actions">
+              <button
+                class="btn btn-ghost btn-sm"
+                type="button"
+                (click)="chargerExamensDeClasse()"
+                [disabled]="examensLoading()"
+              >
+                {{ examensLoading() ? 'Chargement des examens…' : 'Voir les examens de sa classe' }}
+              </button>
+              <a
+                class="btn btn-ghost btn-sm"
+                routerLink="/resultats"
+                [queryParams]="{ etudiantId: etudiant()!.idEtudiant }"
+              >Saisir une note via Exam</a>
+              <button class="btn btn-danger btn-sm" type="button" (click)="supprimerDossier()">Supprimer</button>
+            </div>
           }
         </div>
 
@@ -115,6 +130,44 @@
             </button>
           </div>
         </form>
+
+        @if (examensError()) {
+          <div class="alert alert-error">{{ examensError() }}</div>
+        }
+        @if (examens()) {
+          <section class="examens-response">
+            <h3>Examens de {{ examens()!.classe }}</h3>
+            <p class="muted">
+              Réponse synchrone : Student Service a interrogé Exam Service via OpenFeign.
+            </p>
+            @if (examens()!.examens.length === 0) {
+              <p class="muted">Aucun examen n’est planifié pour cette classe.</p>
+            } @else {
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Matière</th>
+                      <th>Date</th>
+                      <th>Classe</th>
+                      <th>Salle</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (examen of examens()!.examens; track examen.idExamen) {
+                      <tr>
+                        <td><strong>{{ examen.matiere }}</strong></td>
+                        <td>{{ examen.dateExamen | date: 'dd/MM/yyyy' }}</td>
+                        <td>{{ examen.classe }}</td>
+                        <td>{{ examen.salle }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+        }
       </section>
     </div>
   }

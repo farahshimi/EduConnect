@@ -2,10 +2,16 @@
 package tn.esprit.educonnect.studentservice.controller;
 
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.educonnect.studentservice.dto.EtudiantExamensResponse;
 import tn.esprit.educonnect.studentservice.entity.Etudiant;
+import tn.esprit.educonnect.studentservice.service.EtudiantExamensService;
 import tn.esprit.educonnect.studentservice.service.EtudiantService;
 
 import java.util.List;
@@ -17,6 +23,7 @@ import java.util.List;
 public class EtudiantController {
 
     private final EtudiantService service;
+    private final EtudiantExamensService examensService;
 
     // READ : Liste des étudiants
     @GetMapping
@@ -28,6 +35,23 @@ public class EtudiantController {
     @GetMapping("/{id}")
     public Etudiant getById(@PathVariable Long id) {
         return service.getById(id);
+    }
+
+    @GetMapping("/{id}/examens")
+    @Operation(
+            summary = "Lister les examens de la classe de l'étudiant",
+            description = "Student récupère le dossier académique puis appelle Exam Service par HTTP synchrone avec OpenFeign et transmet le JWT de l'appelant."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Examens retournés par Exam Service"),
+            @ApiResponse(responseCode = "404", description = "Étudiant ou dossier académique introuvable"),
+            @ApiResponse(responseCode = "503", description = "Exam Service indisponible")
+    })
+    public EtudiantExamensResponse getExamens(
+            @PathVariable Long id,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization
+    ) {
+        return examensService.getExamens(id, authorization);
     }
 
     // CREATE : Ajouter un étudiant

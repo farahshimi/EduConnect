@@ -7,6 +7,7 @@ import { messageErreur } from '../../core/api-error';
 import {
   DossierAcademique,
   DossierAcademiqueRequest,
+  EtudiantExamensResponse,
   Etudiant,
   StatutDossier
 } from '../../core/models';
@@ -31,6 +32,9 @@ export class EtudiantDetailPage implements OnInit {
   protected readonly loading = signal(true);
   protected readonly saving = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly examens = signal<EtudiantExamensResponse | null>(null);
+  protected readonly examensLoading = signal(false);
+  protected readonly examensError = signal<string | null>(null);
 
   protected readonly dossierForm = this.fb.nonNullable.group({
     niveau: ['', [Validators.required, Validators.maxLength(80)]],
@@ -113,6 +117,7 @@ export class EtudiantDetailPage implements OnInit {
     operation.subscribe({
       next: (saved) => {
         this.dossier.set(saved);
+        this.examens.set(null);
         this.saving.set(false);
         this.notifications.success(
           dossier ? 'Dossier académique mis à jour.' : 'Dossier académique créé.'
@@ -121,6 +126,28 @@ export class EtudiantDetailPage implements OnInit {
       error: (error: unknown) => {
         this.saving.set(false);
         this.error.set(messageErreur(error));
+      }
+    });
+  }
+
+  protected chargerExamensDeClasse(): void {
+    const etudiant = this.etudiant();
+    if (!etudiant || !this.dossier()) {
+      this.examensError.set('Créez d’abord le dossier académique de cet étudiant.');
+      return;
+    }
+
+    this.examensLoading.set(true);
+    this.examensError.set(null);
+    this.examens.set(null);
+    this.studentApi.examensPourEtudiant(etudiant.idEtudiant).subscribe({
+      next: (response) => {
+        this.examens.set(response);
+        this.examensLoading.set(false);
+      },
+      error: (error: unknown) => {
+        this.examensLoading.set(false);
+        this.examensError.set(messageErreur(error));
       }
     });
   }
