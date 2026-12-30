@@ -110,7 +110,7 @@ Employer cle dans convertAndSend. Déclarer une file durable `analytics.examen-p
 
 ## 9. Ajouter une lecture OpenFeign par matricule
 
-Vérifier d’abord la route dans Student, EtudiantController.getByMatricule. Ajouter dans client/StudentClient.java le contrat suivant.
+Vérifier d’abord la route dans Student, EtudiantController.getByMatricule. Ajouter dans feign/StudentClient.java le contrat suivant.
 
 ```java
 @GetMapping("/api/etudiants/matricule/{matricule}")

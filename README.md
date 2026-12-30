@@ -6,10 +6,10 @@ Portail universitaire pour les dossiers étudiants, les clubs, les examens et le
 
 ## Démarrage local
 
-Depuis le répertoire contenant `docker-compose.yml`, avec Docker Desktop en mode conteneurs Linux, lancer
+Avec Docker Desktop en mode Linux, se placer à la racine. **Nouvelle installation uniquement**, lancer `python scripts/init-env.py` pour créer le fichier local `.env`. Pour réutiliser des volumes, garder le fichier existant et le même nom de projet. Voir le [guide Docker](Documentation/DOCKER_GUIDE.md) avant toute migration.
 
 ```sh
-docker compose up --build
+docker compose up -d --build --wait --wait-timeout 280
 ```
 
 Attendre le démarrage des deux frontends. Utiliser **localhost** pour conserver les redirections Keycloak.

@@ -3,7 +3,6 @@ package tn.esprit.educonnect.examservice.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tn.esprit.educonnect.examservice.client.StudentDirectoryService;
 import tn.esprit.educonnect.examservice.dto.ResultatRequest;
 import tn.esprit.educonnect.examservice.dto.ResultatResponse;
 import tn.esprit.educonnect.examservice.dto.ResultatUpdateRequest;

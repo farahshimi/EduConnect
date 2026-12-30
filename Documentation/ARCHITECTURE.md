@@ -32,7 +32,7 @@ flowchart TB
   S --> HS[(H2 étudiants)]
   E --> HE[(H2 examens)]
   GW -. découverte .-> R[Eureka]
-  CFG[Config Server] -. propriétés .-> GW & C & S & E & I
+  CFG[Config Server] -. propriétés .-> GW & C & S & E & I & A
 ```
 
 ## Propriété des données

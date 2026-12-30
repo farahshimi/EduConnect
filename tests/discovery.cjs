@@ -75,6 +75,8 @@ chromium.launch().then(async (browser) => {
         "-f",
         "docker-compose.yml",
         "-f",
+        "docker-compose.dev.yml",
+        "-f",
         "tests/student-port.yml",
         "up",
         "-d",

@@ -75,3 +75,29 @@ def test_metrics_require_scrape_key(monkeypatch):
     assert result.status_code == 200
     assert 'analytics_http_seconds_count{status="200"}' in result.text
     assert "test-only" not in result.text
+
+
+def test_config_server_priorite_et_validation(monkeypatch):
+    import asyncio
+    import httpx
+    from config_client import load_config
+
+    specific = {"educonnect.openapi.title": "Examens reçus",
+                "analytics.rabbitmq.prefetch-count": "12",
+                "analytics.gateway.timeout-seconds": "8"}
+
+    async def get(client, url):
+        assert url == "http://config-server:8888/analytics-service/default"
+        return httpx.Response(200, request=httpx.Request("GET", url), json={
+            "name": "analytics-service",
+            "propertySources": [{"source": specific},
+                                {"source": {"analytics.gateway.timeout-seconds": "15"}}]
+        })
+
+    monkeypatch.setenv("CONFIG_SERVER_URL", "http://config-server:8888/")
+    monkeypatch.setattr(httpx.AsyncClient, "get", get)
+    config = asyncio.run(load_config())
+    assert (config.timeout, config.prefetch, config.title) == (8, 12, "Examens reçus")
+    specific["analytics.rabbitmq.prefetch-count"] = "0"
+    with pytest.raises(ValueError):
+        asyncio.run(load_config())

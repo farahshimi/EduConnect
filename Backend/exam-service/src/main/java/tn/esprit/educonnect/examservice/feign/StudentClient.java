@@ -1,10 +1,10 @@
-package tn.esprit.educonnect.examservice.client;
+package tn.esprit.educonnect.examservice.feign;
 
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import tn.esprit.educonnect.examservice.client.dto.DossierAcademiqueDto;
-import tn.esprit.educonnect.examservice.client.dto.EtudiantDto;
+import tn.esprit.educonnect.examservice.dto.DossierAcademiqueDto;
+import tn.esprit.educonnect.examservice.dto.EtudiantDto;
 
 import java.util.List;
 

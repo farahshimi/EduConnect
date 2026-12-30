@@ -8,7 +8,14 @@
 # Les jetons JWT de développement sont signés en HMAC (HS256) et peuvent être
 # générés via POST /api/dev/token (endpoint disponible uniquement en profil dev).
 # ============================================================================
+server:
+  port: 8083
 spring:
+  cloud:
+    config:
+      enabled: false
+  datasource:
+    url: jdbc:h2:mem:examdb;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
   jpa:
     show-sql: true
   h2:

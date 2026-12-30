@@ -1,19 +1,21 @@
-package tn.esprit.educonnect.examservice.client;
+package tn.esprit.educonnect.examservice.service;
 
 import feign.FeignException;
-import org.springframework.http.HttpStatus;
-import tn.esprit.educonnect.examservice.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import tn.esprit.educonnect.examservice.client.dto.DossierAcademiqueDto;
-import tn.esprit.educonnect.examservice.client.dto.EtudiantDto;
+import tn.esprit.educonnect.examservice.dto.DossierAcademiqueDto;
+import tn.esprit.educonnect.examservice.dto.EtudiantDto;
+import tn.esprit.educonnect.examservice.dto.StudentInfo;
 import tn.esprit.educonnect.examservice.exception.BadRequestException;
+import tn.esprit.educonnect.examservice.exception.BusinessException;
 import tn.esprit.educonnect.examservice.exception.ForbiddenException;
 import tn.esprit.educonnect.examservice.exception.ResourceNotFoundException;
 import tn.esprit.educonnect.examservice.exception.StudentServiceUnavailableException;
+import tn.esprit.educonnect.examservice.feign.StudentClient;
 
 import java.util.List;
 import java.util.Map;

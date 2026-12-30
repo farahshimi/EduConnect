@@ -21,11 +21,11 @@
       "protocol": "openid-connect",
 
       "redirectUris": [
-        "http://localhost:5173/*"
+        "${REACT_URL}/*"
       ],
 
       "webOrigins": [
-        "http://localhost:5173"
+        "${REACT_URL}"
       ],
 
       "standardFlowEnabled": true,
@@ -34,7 +34,7 @@
 
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:5173/*"
+        "post.logout.redirect.uris": "${REACT_URL}/*"
       },
 
       "protocolMappers": [
@@ -73,11 +73,11 @@
       "protocol": "openid-connect",
 
       "redirectUris": [
-        "http://localhost:4200/*"
+        "${ANGULAR_URL}/*"
       ],
 
       "webOrigins": [
-        "http://localhost:4200"
+        "${ANGULAR_URL}"
       ],
 
       "standardFlowEnabled": true,
@@ -86,7 +86,7 @@
 
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:4200/*"
+        "post.logout.redirect.uris": "${ANGULAR_URL}/*"
       },
 
       "protocolMappers": [
@@ -106,6 +106,50 @@
           "protocolMapper": "oidc-usermodel-attribute-mapper",
           "consentRequired": false,
 
+          "config": {
+            "user.attribute": "studentId",
+            "claim.name": "studentId",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "educonnect-swagger",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "${GATEWAY_PUBLIC_URL}/swagger-ui/oauth2-redirect.html"
+      ],
+      "webOrigins": [
+        "${GATEWAY_PUBLIC_URL}"
+      ],
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "protocolMappers": [
+        {
+          "name": "educonnect-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "educonnect-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "studentId",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
           "config": {
             "user.attribute": "studentId",
             "claim.name": "studentId",

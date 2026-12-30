@@ -1,8 +1,8 @@
 import os
 import jwt
 
-from fastapi import Depends, HTTPException
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi import Depends, HTTPException, Security
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials, OAuth2AuthorizationCodeBearer
 
 ISSUER = os.getenv(
     "KEYCLOAK_ISSUER_URI",
@@ -16,7 +16,8 @@ JWK_SET_URI = os.getenv(
 
 ALLOWED_CLIENTS = {
     "educonnect-frontend",
-    "educonnect-web"
+    "educonnect-web",
+    "educonnect-swagger"
 }
 
 STAFF_ROLES = {
@@ -25,7 +26,20 @@ STAFF_ROLES = {
     "RESPONSABLE_UNIVERSITAIRE"
 }
 
-bearer = HTTPBearer(auto_error=False)
+oidc = ISSUER + "/protocol/openid-connect"
+keycloak = OAuth2AuthorizationCodeBearer(
+    authorizationUrl=oidc + "/auth",
+    tokenUrl=oidc + "/token",
+    scheme_name="keycloak",
+    scopes={"openid": "Connexion avec Keycloak"},
+    description="Connexion Keycloak avec PKCE. Laissez le secret vide.",
+    auto_error=False,
+)
+
+bearer = HTTPBearer(
+    auto_error=False, scheme_name="bearerAuth", bearerFormat="JWT",
+    description="Option manuelle. Collez le JWT sans le préfixe Bearer."
+)
 
 jwks_client = jwt.PyJWKClient(
     JWK_SET_URI,
@@ -34,7 +48,8 @@ jwks_client = jwt.PyJWKClient(
 
 
 def require_staff(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer)
+    _oauth_token: str | None = Security(keycloak, scopes=["openid"]),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
 ):
 
     if credentials is None:

@@ -4,8 +4,20 @@ Microservice de gestion des **examens** et des **résultats d'examens** du proje
 EduConnect.
 
 - **Port** : `8083`
-- **Base de données** : **H2** (mem) — obligatoire pour le MS3
+- **Base de données** : **H2** sur volume en Docker, en mémoire pour les tests
 - **Stack** : Java 21 / Spring Boot 4.1.3 / Spring Cloud 2025.1.5 / Spring Security 7.1.3 / OpenFeign / Spring Cloud Gateway / RabbitMQ / OpenAPI (springdoc 3.2.1) / JUnit 5 + Mockito + Spring Boot Test
+
+## Organisation du code
+
+Dans src/main/java/tn/esprit/educonnect/examservice, chaque couche a une responsabilité.
+
+- **feign/StudentClient.java** déclare les appels HTTP vers le nom logique student-service.
+- **dto/EtudiantDto.java** et **dto/DossierAcademiqueDto.java** ne lisent que les champs nécessaires. **dto/StudentInfo.java** représente l’identité métier vérifiée.
+- **service/StudentDirectoryService.java** vérifie les classes et traduit les erreurs distantes. Les règles restent dans la couche service.
+- **config/FeignSecurityConfig.java** transmet le JWT. Les DTO distants ne sont pas des entités JPA.
+- **controller**, **service**, **repository**, **entity** et **mapper** conservent leurs rôles pour Exam et Résultat.
+
+L’ancien package client regroupait le contrat réseau, des projections de données et un service métier. La séparation demandée permet d’identifier ces responsabilités directement dans l’arborescence. Spring permet les deux organisations.
 
 ## Fonctionnalités
 
@@ -139,7 +151,7 @@ Authorization: Bearer <token>
 
 ```bash
 mvn spring-boot:run -Dspring-boot.run.profiles=dev   # mode dev (H2 + JWT HMAC)
-mvn spring-boot:run                                  # mode keycloak
+mvn spring-boot:run                                  # après Config Server, mode Keycloak
 mvn test                                             # tests unitaires + intégration
 ```
 
@@ -148,13 +160,14 @@ mvn test                                             # tests unitaires + intégr
 - `postman/ExamService.postman_collection.json` : collection Postman avec
   exemples de requêtes (token dev, examens, résultats, statistiques, conflit).
 - `Dockerfile` : image Docker du service.
-- `src/main/resources/application.yml` : configuration (port 8083, H2, Keycloak, RabbitMQ, Feign, Eureka, OpenAPI).
+- [Configuration distante Exam](../config-repo/exam-service.properties) et [guide Config Server et Swagger](../../Documentation/CONFIG_SERVER.md).
+- `src/main/resources/application.yml` conserve le nom, l’import et les paramètres locaux de démarrage.
 - `src/main/resources/application-dev.yml` : configuration développement.
 - `src/main/resources/application-test.yml` : configuration tests.
 
 ## Tests
 
-- Unitaires : `ExamenServiceTest`, `ResultatServiceTest`, `StatistiquesServiceTest`, `StudentIdentityServiceTest`, `RabbitResultatEventPublisherTest`.
+- Unitaires : `ExamenServiceTest`, `ResultatServiceTest`, `StatistiquesServiceTest`, `StudentIdentityServiceTest`, `StudentDirectoryServiceTest`, `RabbitResultatEventPublisherTest`.
 - Intégration : `ExamenControllerIntegrationTest`, `ResultatControllerIntegrationTest`, `StatistiquesControllerIntegrationTest`, `AbstractIntegrationTest`.
 
-Résultat : **69 tests, 0 échec, 0 erreur**.
+Résultat : **77 tests, 0 échec, 0 erreur**.

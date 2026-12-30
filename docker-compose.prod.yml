@@ -1,0 +1,72 @@
+# Derrière un reverse proxy HTTPS local. Aucun import de compte de démonstration.
+services:
+  keycloak:
+    environment:
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_PROXY_TRUSTED_ADDRESSES: ${TRUSTED_PROXY_CIDR:?Adresse du proxy requise}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres-keycloak:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD:?required}
+    networks:
+      - identity
+    depends_on:
+      postgres-keycloak:
+        condition: service_healthy
+
+  postgres-keycloak:
+    image: postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+    restart: unless-stopped
+    cpus: 2.0
+    mem_limit: 1g
+    stop_grace_period: 60s
+    networks:
+      - identity
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD_FILE: /run/secrets/keycloak_db
+    secrets: [keycloak_db]
+    volumes:
+      - identity-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "keycloak", "-d", "keycloak"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  mysql-stages:
+    environment:
+      MYSQL_ROOT_PASSWORD: !reset null
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root
+    secrets: [mysql_root]
+
+  postgres-analytics:
+    environment:
+      POSTGRES_PASSWORD: !reset null
+      POSTGRES_PASSWORD_FILE: /run/secrets/analytics_db
+    secrets: [analytics_db]
+
+  grafana:
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: !reset null
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin
+    secrets: [grafana_admin]
+
+networks:
+  identity:
+    internal: true
+
+volumes:
+  identity-data:
+
+secrets:
+  keycloak_db:
+    environment: KC_DB_PASSWORD
+  mysql_root:
+    environment: MYSQL_ROOT_PASSWORD
+  analytics_db:
+    environment: POSTGRES_PASSWORD
+  grafana_admin:
+    environment: GRAFANA_ADMIN_PASSWORD

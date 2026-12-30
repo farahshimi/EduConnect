@@ -1,0 +1,38 @@
+# Accès locaux aux outils et ports de test uniquement.
+services:
+  keycloak:
+    command: start-dev --import-realm
+    volumes:
+    - ./infrastructure/keycloak/educonnect-realm.json:/opt/keycloak/data/import/educonnect-realm.json:ro
+    environment:
+      GATEWAY_PUBLIC_URL: ${GATEWAY_PUBLIC_URL:?required}
+      ANGULAR_URL: ${ANGULAR_URL:?required}
+      REACT_URL: ${REACT_URL:?required}
+  rabbitmq:
+    ports:
+    - 127.0.0.1:5672:5672
+    - 127.0.0.1:15672:15672
+  eureka-server:
+    ports:
+    - 127.0.0.1:8761:8761
+  config-server:
+    ports:
+    - 127.0.0.1:8888:8888
+  student-service:
+    ports:
+    - 127.0.0.1:8082:8082
+  club-service:
+    ports:
+    - 127.0.0.1:8081:8081
+  exam-service:
+    ports:
+    - 127.0.0.1:8083:8083
+  internship-service:
+    ports:
+    - 127.0.0.1:8084:8084
+  analytics-service:
+    ports:
+    - 127.0.0.1:8086:8086
+  grafana:
+    ports:
+    - 127.0.0.1:3000:3000

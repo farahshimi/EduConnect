@@ -6,10 +6,14 @@ import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.servers.Server;
+import io.swagger.v3.oas.models.security.OAuthFlow;
+import io.swagger.v3.oas.models.security.OAuthFlows;
+import io.swagger.v3.oas.models.security.Scopes;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import org.springdoc.core.customizers.OpenApiCustomizer;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -19,8 +23,14 @@ import java.util.List;
 public class OpenApiConfig {
 
     @Bean
-    public OpenAPI internshipOpenAPI() {
-
+    public OpenAPI internshipOpenAPI(
+            @Value("${educonnect.openapi.title:internship-service}") String title,
+            @Value("${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/educonnect}") String issuer) {
+        String oidc = issuer + "/protocol/openid-connect";
+        OAuthFlow code = new OAuthFlow()
+                .authorizationUrl(oidc + "/auth")
+                .tokenUrl(oidc + "/token")
+                .scopes(new Scopes().addString("openid", "Connexion avec Keycloak"));
         return new OpenAPI()
 
                 .addServersItem(new Server()
@@ -28,7 +38,7 @@ public class OpenApiConfig {
                         .description("API Gateway"))
 
                 .info(new Info()
-                        .title("EduConnect - Internship Service")
+                        .title(title)
                         .description(
                                 "API de gestion des offres de stage " +
                                         "et des candidatures, sécurisée par Keycloak."
@@ -36,17 +46,17 @@ public class OpenApiConfig {
                         .version("1.0.0"))
 
                 .components(new Components()
-                        .addSecuritySchemes(
-                                "bearerAuth",
-                                new SecurityScheme()
-                                        .type(SecurityScheme.Type.HTTP)
-                                        .scheme("bearer")
-                                        .bearerFormat("JWT")
-                        ))
-
-                .addSecurityItem(
-                        new SecurityRequirement().addList("bearerAuth")
-                );
+                        .addSecuritySchemes("keycloak", new SecurityScheme()
+                                .type(SecurityScheme.Type.OAUTH2)
+                                .description("Connexion Keycloak avec PKCE. Laissez le secret vide.")
+                                .flows(new OAuthFlows().authorizationCode(code)))
+                        .addSecuritySchemes("bearerAuth", new SecurityScheme()
+                                .type(SecurityScheme.Type.HTTP)
+                                .scheme("bearer")
+                                .description("Option manuelle. Collez le JWT sans le préfixe Bearer.")
+                                .bearerFormat("JWT")))
+                .addSecurityItem(new SecurityRequirement().addList("keycloak", "openid"))
+                .addSecurityItem(new SecurityRequirement().addList("bearerAuth"));
     }
 
     @Bean

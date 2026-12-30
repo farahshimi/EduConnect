@@ -74,7 +74,7 @@ async def process_message(message, quarantine):
             ), routing_key="analytics.invalid", mandatory=True)
 
 
-async def start_consumer():
+async def start_consumer(prefetch_count):
 
     connection = await aio_pika.connect_robust(
         host=os.getenv("RABBITMQ_HOST", "localhost"),
@@ -85,7 +85,7 @@ async def start_consumer():
 
     channel = await connection.channel(on_return_raises=True)
 
-    await channel.set_qos(prefetch_count=10)
+    await channel.set_qos(prefetch_count=prefetch_count)
 
     # Exchange Internship and Exam
     exchange = await channel.declare_exchange(

@@ -23,8 +23,8 @@ Exceptions · exception/GlobalExceptionHandler.java | @RestControllerAdvice et @
 Authentification · config/JwtDecoderConfig.java | Keycloak émet un JWT signé. Le décodeur contrôle signature, validité, émetteur et audience | Le JWKS donne les clés publiques, educonnect-api est exigée | Pourquoi localhost et keycloak ? | L’issuer doit rester celui du jeton, le téléchargement des clés emprunte le DNS Docker
 Autorisation · config/SecurityConfig.java et security/KeycloakJwtAuthenticationConverter.java | La chaîne HTTP et les annotations limitent les opérations | Les rôles deviennent des autorités ROLE_. security/RestAuthenticationEntryPoint.java traite 401 et security/RestAccessDeniedHandler.java 403 | Un jeton valide suffit-il ? | Il faut aussi le rôle et l’autorisation sur l’objet
 Identité · security/CurrentUserService.java et security/StudentIdentityService.java | Relier le principal connecté à la fiche métier protège les notes | Lecture de etudiantId ou studentId puis classe signée ou dossier distant, contrôle de propriété | Pourquoi ignorer la classe du filtre étudiant ? | Le serveur impose la classe de son identité
-Feign · client/StudentClient.java et config/FeignSecurityConfig.java | Une interface HTTP déclarative évite le code de transport manuel | @FeignClient désigne student-service. RequestInterceptor reprend le Bearer du JwtAuthenticationToken | Qui fabrique le jeton ? | Keycloak. Exam transmet le jeton reçu
-Contrôle distant · client/StudentDirectoryService.java | Un adaptateur transforme les réponses distantes en décisions métier | client/dto/EtudiantDto.java et DossierAcademiqueDto.java alimentent client/StudentInfo.java. exception/StudentServiceUnavailableException.java porte 503 | Pourquoi pas de données par défaut ? | Une classe inventée autoriserait une note injustifiée
+Feign · feign/StudentClient.java et config/FeignSecurityConfig.java | Une interface HTTP déclarative évite le code de transport manuel | @FeignClient désigne student-service. RequestInterceptor reprend le Bearer du JwtAuthenticationToken | Qui fabrique le jeton ? | Keycloak. Exam transmet le jeton reçu
+Contrôle distant · service/StudentDirectoryService.java | Un adaptateur transforme les réponses distantes en décisions métier | dto/EtudiantDto.java et DossierAcademiqueDto.java alimentent dto/StudentInfo.java. exception/StudentServiceUnavailableException.java porte 503 | Pourquoi pas de données par défaut ? | Une classe inventée autoriserait une note injustifiée
 Eureka et LoadBalancer · application.yml et Backend/exam-service/pom.xml | Le registre publie des instances et le client en sélectionne une | Le port 18082 a fonctionné sans reconfigurer Exam | Une seule instance prouve-t-elle une répartition ? | Elle démontre la résolution, pas la répartition entre répliques
 Gateway · Backend/api-gateway/src/main/resources/application.properties | Point d’entrée commun, route à destination dynamique | lb://exam-service et StripPrefix=1 transforment /exam-service/api/examens en /api/examens | Pourquoi Feign ne repasse pas ici ? | Il réalise un appel interne découvert indépendamment
 OpenAPI · config/OpenApiConfig.java | Description lisible par machine utilisée par Swagger UI | @Bean configure le serveur relatif et bearerAuth, le customizer complète les erreurs | Le cadenas protège-t-il le service ? | Il documente la sécurité, Spring Security l’applique
@@ -60,7 +60,7 @@ flowchart LR
   A --> P[(PostgreSQL)]
   A -->|agrégats HTTP| G
   G & E & S & C & I & A & F[Config] -.-> D[Eureka]
-  G & E & S & C & I -.-> F
+  G & E & S & C & I & A -.-> F
   F --> N[config-repo]
   V[Grafana] --> T[Prometheus]
   T --> E & S & C & I & G & A & D & F & K & R

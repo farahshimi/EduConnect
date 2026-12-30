@@ -5,10 +5,7 @@ module.exports = async function login(page, user, port = 4200) {
     .locator(port === 4200 ? ".btn-primary" : ".user .btn")
     .first()
     .click();
-  await page.locator("#username").fill(user);
-  await page
-    .locator("#password")
-    .fill(realm.users.find((u) => u.username === user).credentials[0].value);
+  await fillCredentials(page, user);
   const response = page.waitForResponse(
     (r) =>
       r.url().endsWith("/openid-connect/token") &&
@@ -19,3 +16,16 @@ module.exports = async function login(page, user, port = 4200) {
   if (!token) throw Error("Login failed");
   return token;
 };
+
+async function fillCredentials(page, user) {
+  await page.locator("#username").waitFor();
+  if (new URL(page.url()).origin !== "http://localhost:8180") {
+    throw Error("Origine Keycloak inattendue");
+  }
+  await page.locator("#username").fill(user);
+  await page
+    .locator("#password")
+    .fill(realm.users.find((u) => u.username === user).credentials[0].value);
+}
+
+module.exports.fillCredentials = fillCredentials;

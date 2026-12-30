@@ -6,10 +6,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.oauth2.jwt.Jwt;
-import tn.esprit.educonnect.examservice.client.StudentDirectoryService;
-import tn.esprit.educonnect.examservice.client.StudentInfo;
-import tn.esprit.educonnect.examservice.client.dto.DossierAcademiqueDto;
+import tn.esprit.educonnect.examservice.dto.DossierAcademiqueDto;
+import tn.esprit.educonnect.examservice.dto.StudentInfo;
 import tn.esprit.educonnect.examservice.exception.ForbiddenException;
+import tn.esprit.educonnect.examservice.service.StudentDirectoryService;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -66,7 +66,7 @@ class StudentIdentityServiceTest {
         when(currentUserService.getClaimAsLong("etudiantId")).thenReturn(10L);
         when(currentUserService.getClaimAsString("classe")).thenReturn(null);
         when(studentDirectoryService.getDossier(10L))
-                .thenReturn(new DossierAcademiqueDto(1L, "3", "GL", null, "2025-2026", "ACTIF", null));
+                .thenReturn(new DossierAcademiqueDto(null));
 
         assertThatThrownBy(() -> studentIdentityService.getCurrentClasse())
                 .isInstanceOf(ForbiddenException.class)
@@ -131,8 +131,8 @@ class StudentIdentityServiceTest {
         when(currentUserService.getJwt()).thenReturn(jwt("kc-10"));
         when(currentUserService.getClaimAsLong("etudiantId")).thenReturn(10L);
         when(studentDirectoryService.getDossier(10L)).thenReturn(
-                new tn.esprit.educonnect.examservice.client.dto.DossierAcademiqueDto(1L, null, null, "A", null, null, null),
-                new tn.esprit.educonnect.examservice.client.dto.DossierAcademiqueDto(1L, null, null, "B", null, null, null));
+                new DossierAcademiqueDto("A"),
+                new DossierAcademiqueDto("B"));
         assertThat(studentIdentityService.getCurrentClasse()).isEqualTo("A");
         assertThat(studentIdentityService.getCurrentClasse()).isEqualTo("B");
     }

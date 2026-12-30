@@ -7,8 +7,12 @@ import org.springdoc.core.customizers.OpenApiCustomizer;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.OAuthFlow;
+import io.swagger.v3.oas.models.security.OAuthFlows;
+import io.swagger.v3.oas.models.security.Scopes;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -38,11 +42,18 @@ public class OpenApiConfig {
     }
 
     @Bean
-    public OpenAPI educonnectExamOpenAPI() {
+    public OpenAPI educonnectExamOpenAPI(
+            @Value("${educonnect.openapi.title:Exam Service}") String title,
+            @Value("${KEYCLOAK_ISSUER_URI:http://localhost:8180/realms/educonnect}") String issuer) {
+        String oidc = issuer + "/protocol/openid-connect";
+        OAuthFlow code = new OAuthFlow()
+                .authorizationUrl(oidc + "/auth")
+                .tokenUrl(oidc + "/token")
+                .scopes(new Scopes().addString("openid", "Connexion avec Keycloak"));
         return new OpenAPI()
                 .addServersItem(new Server().url("/exam-service").description("Gateway"))
                 .info(new Info()
-                        .title("EduConnect - Exam Service (MS3)")
+                        .title(title)
                         .description("""
                                 API REST de gestion des examens et des résultats.
                                 Sécurité : JWT Keycloak (ROLE_ADMIN, ROLE_ENSEIGNANT, ROLE_ETUDIANT, ROLE_RESPONSABLE_UNIVERSITAIRE).
@@ -50,10 +61,16 @@ public class OpenApiConfig {
                         .version("1.0.0")
                         .contact(new Contact().name("EduConnect - Mohamed Saad")))
                 .components(new Components()
+                        .addSecuritySchemes("keycloak", new SecurityScheme()
+                                .type(SecurityScheme.Type.OAUTH2)
+                                .description("Connexion Keycloak avec PKCE. Laissez le secret vide.")
+                                .flows(new OAuthFlows().authorizationCode(code)))
                         .addSecuritySchemes("bearerAuth", new SecurityScheme()
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("bearer")
+                                .description("Option manuelle. Collez le JWT sans le préfixe Bearer.")
                                 .bearerFormat("JWT")))
+                .addSecurityItem(new SecurityRequirement().addList("keycloak", "openid"))
                 .addSecurityItem(new SecurityRequirement().addList("bearerAuth"));
     }
 }

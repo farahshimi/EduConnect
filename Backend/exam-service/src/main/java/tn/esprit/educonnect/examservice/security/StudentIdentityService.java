@@ -3,10 +3,10 @@ package tn.esprit.educonnect.examservice.security;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
-import tn.esprit.educonnect.examservice.client.StudentDirectoryService;
-import tn.esprit.educonnect.examservice.client.StudentInfo;
+import tn.esprit.educonnect.examservice.dto.StudentInfo;
 import tn.esprit.educonnect.examservice.exception.ForbiddenException;
 import tn.esprit.educonnect.examservice.exception.ResourceNotFoundException;
+import tn.esprit.educonnect.examservice.service.StudentDirectoryService;
 
 import java.util.Map;
 import java.util.Objects;

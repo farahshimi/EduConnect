@@ -1,4 +1,4 @@
-package tn.esprit.educonnect.examservice.client;
+package tn.esprit.educonnect.examservice.service;
 
 import feign.FeignException;
 import org.junit.jupiter.api.Test;
@@ -6,6 +6,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import tn.esprit.educonnect.examservice.exception.BusinessException;
 import tn.esprit.educonnect.examservice.exception.StudentServiceUnavailableException;
+import tn.esprit.educonnect.examservice.feign.StudentClient;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;

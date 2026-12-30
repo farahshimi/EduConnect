@@ -13,8 +13,7 @@ async function run(browser) {
     services.includes("api-gateway"),
     "Exécuter sur le projet isolé eduaudit",
   );
-  // Le premier healthcheck Gateway teste Club. Les autres routes peuvent
-  // encore attendre le rafraîchissement du registre après une reconstruction.
+  // La santé de la Gateway ne garantit pas encore la découverte des routes.
   const routes = [
     "student-service/v3/api-docs",
     "club-service/v3/api-docs",

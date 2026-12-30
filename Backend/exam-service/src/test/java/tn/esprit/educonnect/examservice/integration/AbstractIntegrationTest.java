@@ -9,14 +9,14 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
-import tn.esprit.educonnect.examservice.client.StudentClient;
-import tn.esprit.educonnect.examservice.client.dto.DossierAcademiqueDto;
-import tn.esprit.educonnect.examservice.client.dto.EtudiantDto;
+import tn.esprit.educonnect.examservice.dto.DossierAcademiqueDto;
+import tn.esprit.educonnect.examservice.dto.EtudiantDto;
 import tn.esprit.educonnect.examservice.entity.Examen;
 import tn.esprit.educonnect.examservice.entity.ResultatExamen;
 import tn.esprit.educonnect.examservice.enumeration.StatutPublication;
 import tn.esprit.educonnect.examservice.enumeration.TypeExamen;
 import tn.esprit.educonnect.examservice.event.ResultatEventPublisher;
+import tn.esprit.educonnect.examservice.feign.StudentClient;
 import tn.esprit.educonnect.examservice.repository.ExamenRepository;
 import tn.esprit.educonnect.examservice.repository.OutboxEventRepository;
 import tn.esprit.educonnect.examservice.repository.ResultatExamenRepository;
@@ -73,7 +73,7 @@ public abstract class AbstractIntegrationTest {
         lenient().when(studentClient.getEtudiant(anyLong()))
                 .thenAnswer(invocation -> etudiant(invocation.getArgument(0)));
         lenient().when(studentClient.getDossier(anyLong()))
-                .thenAnswer(invocation -> dossier(invocation.getArgument(0)));
+                .thenAnswer(invocation -> dossier());
     }
 
     protected RequestPostProcessor enseignant() {
@@ -171,27 +171,10 @@ public abstract class AbstractIntegrationTest {
     }
 
     private EtudiantDto etudiant(Long id) {
-        return new EtudiantDto(
-                id,
-                "MAT-" + id,
-                "Ben Ali",
-                "Sara",
-                "etudiant" + id + "@educonnect.tn",
-                "0600000000",
-                LocalDate.of(2003, 5, 12),
-                "kc-" + id
-        );
+        return new EtudiantDto(id, "Ben Ali", "Sara", "kc-" + id);
     }
 
-    private DossierAcademiqueDto dossier(Long id) {
-        return new DossierAcademiqueDto(
-                id,
-                "3",
-                "Génie Logiciel",
-                "GL3-A",
-                "2025-2026",
-                "ACTIF",
-                etudiant(id)
-        );
+    private DossierAcademiqueDto dossier() {
+        return new DossierAcademiqueDto("GL3-A");
     }
 }

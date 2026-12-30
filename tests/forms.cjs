@@ -13,6 +13,14 @@ chromium.launch().then(async (browser) => {
     const p = await browser.newPage();
     p.setDefaultTimeout(12000);
     const assert = require("node:assert/strict");
+    for (const port of [4200, 5173]) {
+      const path = "/?source=docker";
+      const response = await p.request.get("http://127.0.0.1:" + port + path, {
+        maxRedirects: 0,
+      });
+      assert.equal(response.status(), 302);
+      assert.equal(response.headers().location, "http://localhost:" + port + path);
+    }
     const id = Date.now().toString().slice(-6);
     const goto = async (path) => {
       await p.goto("http://localhost:4200/" + path);

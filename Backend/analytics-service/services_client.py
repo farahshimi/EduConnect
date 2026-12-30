@@ -3,6 +3,7 @@ import httpx
 
 from fastapi import HTTPException
 
+GATEWAY_TIMEOUT = 10.0
 GATEWAY_URL = os.getenv(
     "GATEWAY_URL",
     "http://localhost:8090"
@@ -17,7 +18,7 @@ async def fetch_data(path, authorization=None):
         headers["Authorization"] = authorization
 
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
+        async with httpx.AsyncClient(timeout=GATEWAY_TIMEOUT) as client:
 
             response = await client.get(
                 f"{GATEWAY_URL}{path}",

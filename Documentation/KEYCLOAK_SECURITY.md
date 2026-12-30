@@ -1,6 +1,19 @@
 # Accès et identité
 
-Le realm de démonstration educonnect fournit les clients publics educonnect-web et educonnect-frontend. Origines autorisées respectives http://localhost:4200 et http://localhost:5173. Les redirections et retours de déconnexion restent limités à ces origines. Flux standard avec PKCE S256. Flux implicite et direct access grants désactivés. Pas de secret de client dans les SPA.
+Le realm de démonstration educonnect fournit deux clients publics pour les interfaces, educonnect-web et educonnect-frontend. Origines autorisées respectives http://localhost:4200 et http://localhost:5173. Les redirections et retours de déconnexion restent limités à ces origines. Flux standard avec PKCE S256. Flux implicite et direct access grants désactivés. Pas de secret de client dans les SPA.
+
+## Connexion depuis Swagger
+
+Ouvrir [Swagger de la Gateway](http://localhost:8090/swagger-ui/index.html) et choisir Exam, Student, Club, Internship ou Smart Analytics. Dans **Authorize**, utiliser une seule des deux options.
+
+- **keycloak** ouvre la connexion Keycloak. Garder `educonnect-swagger`, laisser le secret vide, garder `openid` coché et cliquer sur **Authorize** dans ce bloc. Autoriser la fenêtre contextuelle et se connecter. Une session Keycloak active peut éviter une nouvelle saisie.
+- **bearerAuth** accepte un jeton d’accès dans **Value**, sans le préfixe `Bearer`. Cliquer sur **Authorize** dans ce bloc.
+
+Fermer la fenêtre et lancer **Try it out** puis **Execute**. Un 401 après expiration nécessite une nouvelle autorisation. Utiliser **Logout**, fermer la fenêtre avec **Close**, puis rouvrir **Authorize**. Cette fermeture évite de réutiliser un code déjà consommé. On peut aussi actualiser la page Swagger avant de se reconnecter. Le bouton efface l’autorisation Swagger et laisse la session Keycloak active. Pour changer de compte, terminer la session Keycloak ou ouvrir une fenêtre privée. Un 403 signale des droits insuffisants.
+
+Le client public `educonnect-swagger` utilise le flux Authorization Code avec PKCE S256. Son unique origine est `GATEWAY_PUBLIC_URL` et le retour exact est `/swagger-ui/oauth2-redirect.html` sur cette origine. Le jeton contient l’audience `educonnect-api` et conserve les rôles de l’utilisateur. Les redirections ne couvrent pas les ports internes des microservices.
+
+Une installation locale neuve importe ce client. Pour un realm local déjà initialisé, exécuter une seule fois `node --env-file=.env scripts/register-swagger.cjs` depuis la racine avec le mot de passe administrateur local actuel. Le script vérifie un client existant sans le remplacer. Pour un autre environnement, provisionner le client avec sa propre origine HTTPS.
 
 ```mermaid
 sequenceDiagram
@@ -19,7 +32,7 @@ sequenceDiagram
   S-->>U: Réponse via Gateway
 ```
 
-Issuer public `http://localhost:8180/realms/educonnect`. Les conteneurs lisent le JWKS via `http://keycloak:8080/realms/educonnect/protocol/openid-connect/certs`. Les deux mappers ajoutent l'audience educonnect-api aux jetons d'accès. Un ancien realm persistant doit recevoir ces mappers avant bascule. Les API utilisent les rôles du realm. Analytics contrôle aussi azp et le type Bearer. Les JWT Keycloak d'Angular restent en mémoire. Les deux applications renouvellent le jeton avant les requêtes privées. Le mode local HMAC d'Exam est distinct, désactivé en Compose.
+Issuer public `http://localhost:8180/realms/educonnect`. Les conteneurs lisent le JWKS via `http://keycloak:8080/realms/educonnect/protocol/openid-connect/certs`. Les mappers des trois clients ajoutent l'audience educonnect-api aux jetons d'accès. Un ancien realm persistant doit recevoir ces mappers avant bascule. Les API utilisent les rôles du realm. Analytics contrôle aussi azp et le type Bearer. Les JWT Keycloak d'Angular restent en mémoire. Les deux applications renouvellent le jeton avant les requêtes privées. Le mode local HMAC d'Exam est distinct, désactivé en Compose.
 
 ## Matrice observée
 

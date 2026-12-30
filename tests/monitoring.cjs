@@ -1,6 +1,8 @@
 // À lancer après une passe campus et au moins deux collectes, hors tests de panne.
 const assert = require("node:assert/strict");
-const password = process.env.GRAFANA_ADMIN_PASSWORD || "educonnect-local";
+if (!process.env.GRAFANA_ADMIN_PASSWORD) process.loadEnvFile();
+const password = process.env.GRAFANA_ADMIN_PASSWORD;
+assert(password, "GRAFANA_ADMIN_PASSWORD requis");
 const headers = {
   Authorization: "Basic " + Buffer.from("admin:" + password).toString("base64"),
 };

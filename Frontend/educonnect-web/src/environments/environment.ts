@@ -1,16 +1,18 @@
 export type AuthMode = 'dev' | 'keycloak';
 
+import { urls } from './urls';
+
 export const environment = {
   production: false,
-  clubsUrl: 'http://localhost:5173',
-  apiBaseUrl: 'http://localhost:8090/exam-service',
-  gatewayBaseUrl: 'http://localhost:8090',
+  clubsUrl: urls.REACT_URL,
+  apiBaseUrl: urls.GATEWAY_PUBLIC_URL + '/exam-service',
+  gatewayBaseUrl: urls.GATEWAY_PUBLIC_URL,
 
-  internshipApiBaseUrl: 'http://localhost:8090/internship-service',
+  internshipApiBaseUrl: urls.GATEWAY_PUBLIC_URL + '/internship-service',
 
   authMode: 'keycloak' as AuthMode,
   keycloak: {
-    url: 'http://localhost:8180',
+    url: urls.KEYCLOAK_PUBLIC_URL,
     realm: 'educonnect',
     clientId: 'educonnect-web'
   }

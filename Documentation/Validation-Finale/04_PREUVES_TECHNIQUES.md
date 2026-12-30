@@ -1,6 +1,6 @@
 # Dossier de preuves du 30 décembre 2026
 
-> Historique avant extension de la supervision. Pour la pile actuelle, voir [09](09_VALEUR_AJOUTEE.md). Blackbox porte le total à 17 services actifs, et le test de protection des métriques Analytics à 12 tests Python.
+> Historique avant extension de la supervision. Pour la pile actuelle, voir [09](09_VALEUR_AJOUTEE.md). Blackbox porte le total à 17 services actifs, et la suite Analytics compte désormais 13 tests Python.
 
 Environnement Windows, Docker Desktop, Compose **eduaudit**, Java 21, Maven 3.9.16, Node 24 et Chromium. Les données de cette pile sont synthétiques. Les identifiants ci-dessous viennent de la dernière passe et changent à chaque répétition. Aucun secret ni jeton n’est nécessaire dans ce rapport.
 
@@ -14,7 +14,7 @@ ARCHITECTURE.md | Cinq domaines dont FastAPI, deux interfaces, sept inscriptions
 MICROSERVICES_COMMUNICATION.md | La version initiale indiquait bien une URL Docker pour Exam. Le tableau a été actualisé. Club était déjà par nom
 KEYCLOAK_SECURITY.md | Export JSON lisible, deux clients S256, quatre comptes exercés sur le realm persistant. Contrôle des codes et audience. Un volume existant ne garantit pas que toute édition du JSON ait été réimportée
 RABBITMQ.md | Messages revendiqués retrouvés via les trois clés en base. Interruption spécifique Exam, réémission et rediffusion vérifiées
-CONFIG_SERVER.md | Cinq réponses avec deux sources chacune. Valeur Exam de relance 10 000 ms, contre 30 000 en local
+CONFIG_SERVER.md | Six clients avec deux sources chacun après centralisation. Valeur Exam de relance 10 000 ms
 DOCKER_GUIDE.md | La sonde Club insuffisante pendant un redémarrage à chaud a effectivement laissé passer un appel prématuré. Attente explicite dans campus.cjs
 GUIDE_DEMONSTRATION.md | La fiche 1 et son dossier GL3-A restent nécessaires. Le [nouveau guide](05_GUIDE_DEMONSTRATION.md) inclut Swagger interactif, panne, CI et supervision
 
@@ -28,7 +28,7 @@ docker compose -p eduaudit up -d --build --wait --wait-timeout 200
 docker compose -p eduaudit ps -a
 $registry = Invoke-RestMethod -Headers @{Accept='application/json'} http://localhost:8761/eureka/apps
 $registry.applications.application | ForEach-Object { "$($_.name) $($_.instance.status)" }
-foreach ($name in 'student-service','club-service','exam-service','internship-service','api-gateway') {
+foreach ($name in 'student-service','club-service','exam-service','internship-service','analytics-service','api-gateway') {
   $cfg = Invoke-RestMethod "http://localhost:8888/$name/default"
   "$name $($cfg.propertySources.Count)"
 }

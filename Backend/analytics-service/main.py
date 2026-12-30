@@ -16,6 +16,8 @@ from sqlalchemy.orm import Session
 
 import py_eureka_client.eureka_client as eureka_client
 
+import services_client
+from config_client import load_config
 from database import Base, engine, get_db
 import models
 
@@ -36,6 +38,10 @@ from services_client import (
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
+    config = await load_config()
+    app.title = config.title
+    app.openapi_schema = None
+    services_client.GATEWAY_TIMEOUT = config.timeout
     Base.metadata.create_all(bind=engine)
 
     eureka_url = os.getenv(
@@ -59,7 +65,7 @@ async def lifespan(app: FastAPI):
     rabbit_connection = None
 
     try:
-        rabbit_connection = await start_consumer()
+        rabbit_connection = await start_consumer(config.prefetch)
         yield
 
     finally:
@@ -74,6 +80,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="EduConnect - Smart Analytics",
+    servers=[{"url": "/analytics-service", "description": "Gateway"}],
     description="Microservice de statistiques universitaires",
     version="1.0.0",
     lifespan=lifespan

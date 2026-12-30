@@ -20,6 +20,9 @@ public class SecurityConfig {
     @org.springframework.beans.factory.annotation.Value("${metrics.key:}")
     private String metricsKey;
 
+    @org.springframework.beans.factory.annotation.Value("${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://localhost:5173}")
+    private List<String> allowedOrigins;
+
     private boolean collecteAutorisee(String header) {
         return !metricsKey.isBlank() && header != null && java.security.MessageDigest.isEqual(
                 ("Scrape " + metricsKey.strip()).getBytes(java.nio.charset.StandardCharsets.UTF_8),
@@ -100,10 +103,7 @@ public class SecurityConfig {
 
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOrigins(List.of(
-                "http://localhost:4200",
-                "http://localhost:5173"
-        ));
+        config.setAllowedOrigins(allowedOrigins);
 
         config.setAllowedMethods(List.of(
                 "GET", "POST", "PUT", "PATCH",

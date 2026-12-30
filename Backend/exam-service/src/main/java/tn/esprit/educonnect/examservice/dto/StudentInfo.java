@@ -1,4 +1,4 @@
-package tn.esprit.educonnect.examservice.client;
+package tn.esprit.educonnect.examservice.dto;
 
 /**
  * Informations minimales d'un étudiant vérifiées auprès du Student Service.

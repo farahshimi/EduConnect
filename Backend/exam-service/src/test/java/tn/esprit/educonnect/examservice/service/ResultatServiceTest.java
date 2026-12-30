@@ -6,7 +6,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import tn.esprit.educonnect.examservice.client.StudentDirectoryService;
 import tn.esprit.educonnect.examservice.dto.ResultatRequest;
 import tn.esprit.educonnect.examservice.dto.ResultatResponse;
 import tn.esprit.educonnect.examservice.dto.ResultatUpdateRequest;
