@@ -2,6 +2,8 @@
 package tn.esprit.educonnect.studentservice.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
@@ -19,13 +21,18 @@ public class Etudiant {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idEtudiant;
 
+    @NotBlank(message = "Le matricule est obligatoire.")
     @Column(unique = true, nullable = false)
     private String matricule;
 
+    @NotBlank(message = "Le nom est obligatoire.")
     private String nom;
 
+    @NotBlank(message = "Le prénom est obligatoire.")
     private String prenom;
 
+    @NotBlank(message = "L'adresse e-mail est obligatoire.")
+    @Email(message = "Saisissez une adresse e-mail valide.")
     @Column(unique = true, nullable = false)
     private String email;
 
