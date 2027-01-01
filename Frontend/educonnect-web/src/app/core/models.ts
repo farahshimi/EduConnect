@@ -20,6 +20,14 @@ export interface EtudiantExamensResponse {
   examens: Examen[];
 }
 
+export interface AdhesionClubAcceptee {
+  eventId: string;
+  adhesionId: number;
+  clubId: number;
+  etudiantId: number;
+  dateAcceptation: string;
+}
+
 export interface ExamenRequest {
   matiere: string;
   dateExamen: string;

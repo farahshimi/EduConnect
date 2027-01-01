@@ -63,7 +63,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/api/etudiants/{id}",
                                 "/api/etudiants/{id}/dossier",
-                                "/api/etudiants/{id}/examens")
+                                "/api/etudiants/{id}/examens",
+                                "/api/etudiants/{id}/adhesions-club")
                         .access((authentication, context) -> {
 
                             var user = authentication.get();

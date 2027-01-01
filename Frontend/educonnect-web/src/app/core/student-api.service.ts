@@ -5,6 +5,7 @@ import { environment } from '../../environments/environment';
 import {
   DossierAcademique,
   DossierAcademiqueRequest,
+  AdhesionClubAcceptee,
   EtudiantExamensResponse,
   Etudiant,
   EtudiantRequest
@@ -52,6 +53,12 @@ export class StudentApiService {
   examensPourEtudiant(idEtudiant: number): Observable<EtudiantExamensResponse> {
     return this.http.get<EtudiantExamensResponse>(
       `${this.baseUrl}/${idEtudiant}/examens`
+    );
+  }
+
+  adhesionsClubAcceptees(idEtudiant: number): Observable<AdhesionClubAcceptee[]> {
+    return this.http.get<AdhesionClubAcceptee[]>(
+      `${this.baseUrl}/${idEtudiant}/adhesions-club`
     );
   }
 

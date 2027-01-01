@@ -174,5 +174,54 @@
         }
       </section>
     </div>
+    <section class="card card-pad">
+      <div class="section-head">
+        <div>
+          <h2>Activité club reçue par RabbitMQ</h2>
+          <p class="muted">Club Service → RabbitMQ → Student Service</p>
+        </div>
+        <button
+          class="btn btn-ghost btn-sm"
+          type="button"
+          [disabled]="adhesionsClubLoading()"
+          (click)="chargerAdhesionsClub(etudiant()!.idEtudiant)"
+        >
+          {{ adhesionsClubLoading() ? 'Actualisation…' : 'Actualiser' }}
+        </button>
+      </div>
+      @if (adhesionsClubError()) {
+        <div class="alert alert-error">{{ adhesionsClubError() }}</div>
+      } @else if (adhesionsClubLoading() && adhesionsClub().length === 0) {
+        <p class="muted">Chargement des événements reçus…</p>
+      } @else if (adhesionsClub().length === 0) {
+        <p class="muted">
+          Aucune adhésion acceptée reçue. Acceptez une demande dans l’interface Clubs,
+          puis actualisez cette section.
+        </p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Adhésion</th>
+                <th>Club</th>
+                <th>Date d’acceptation</th>
+                <th>Événement</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (adhesion of adhesionsClub(); track adhesion.eventId) {
+                <tr>
+                  <td>#{{ adhesion.adhesionId }}</td>
+                  <td>#{{ adhesion.clubId }}</td>
+                  <td>{{ adhesion.dateAcceptation | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td><code>adhesion.acceptee</code></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
   }
 </div>
