@@ -25,7 +25,13 @@ export function messageErreur(error: unknown, fallback = 'Une erreur est survenu
       return 'Session expirée ou jeton invalide. Reconnectez-vous.';
     }
     if (error.status === 403) {
-      return "Vous n'avez pas les droits nécessaires pour cette opération.";
+      return "Accès refusé : votre rôle Keycloak n'est pas autorisé pour cette opération.";
+    }
+    if (error.status === 409) {
+      return "Conflit : un étudiant utilise déjà ce matricule ou cette adresse e-mail.";
+    }
+    if (error.status === 400) {
+      return 'Les données saisies sont invalides. Vérifiez les champs du formulaire.';
     }
     if (typeof apiError === 'string' && apiError.trim()) {
       return apiError;

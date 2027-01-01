@@ -2,10 +2,10 @@
 package tn.esprit.educonnect.studentservice.service;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
 import tn.esprit.educonnect.studentservice.entity.Etudiant;
+import tn.esprit.educonnect.studentservice.exception.EtudiantConflictException;
+import tn.esprit.educonnect.studentservice.exception.EtudiantNotFoundException;
 import tn.esprit.educonnect.studentservice.repository.EtudiantRepository;
 
 import java.util.List;
@@ -23,16 +23,22 @@ public class EtudiantService {
     public Etudiant getById(Long id) {
         return repository.findById(id)
                 .orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Etudiant introuvable"));
+                        new EtudiantNotFoundException("Étudiant introuvable."));
     }
 
     public Etudiant create(Etudiant etudiant) {
         if (repository.existsByMatricule(etudiant.getMatricule())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Matricule déjà utilisé");
+            throw new EtudiantConflictException(
+                    "MATRICULE_DUPLIQUE",
+                    "Ce matricule est déjà attribué à un étudiant."
+            );
         }
 
         if (repository.existsByEmail(etudiant.getEmail())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email déjà utilisé");
+            throw new EtudiantConflictException(
+                    "EMAIL_DUPLIQUE",
+                    "Cette adresse e-mail est déjà utilisée par un étudiant."
+            );
         }
 
         etudiant.setIdEtudiant(null);
@@ -61,6 +67,6 @@ public class EtudiantService {
     public Etudiant getByMatricule(String matricule) {
         return repository.findByMatricule(matricule)
                 .orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Etudiant introuvable"));
+                        new EtudiantNotFoundException("Aucun étudiant ne correspond à ce matricule."));
     }
 }

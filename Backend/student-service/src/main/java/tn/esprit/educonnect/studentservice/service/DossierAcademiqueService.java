@@ -6,9 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
 import tn.esprit.educonnect.studentservice.entity.*;
+import tn.esprit.educonnect.studentservice.exception.DossierAcademiqueNotFoundException;
 import tn.esprit.educonnect.studentservice.repository.*;
-
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -37,8 +36,7 @@ public class DossierAcademiqueService {
     public DossierAcademique getByEtudiant(Long etudiantId) {
         return dossierRepository
                 .findByEtudiant_IdEtudiant(etudiantId)
-                .orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Dossier introuvable"));
+                .orElseThrow(() -> new DossierAcademiqueNotFoundException(etudiantId));
     }
 
     public DossierAcademique update(Long id,
