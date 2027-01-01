@@ -5,6 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { messageErreur } from '../../core/api-error';
 import {
+  AdhesionClubAcceptee,
   DossierAcademique,
   DossierAcademiqueRequest,
   EtudiantExamensResponse,
@@ -37,6 +38,9 @@ export class EtudiantDetailPage implements OnInit {
   protected readonly examens = signal<EtudiantExamensResponse | null>(null);
   protected readonly examensLoading = signal(false);
   protected readonly examensError = signal<string | null>(null);
+  protected readonly adhesionsClub = signal<AdhesionClubAcceptee[]>([]);
+  protected readonly adhesionsClubLoading = signal(false);
+  protected readonly adhesionsClubError = signal<string | null>(null);
 
   protected readonly dossierForm = this.fb.nonNullable.group({
     niveau: ['', [Validators.required, Validators.maxLength(80)]],
@@ -63,10 +67,26 @@ export class EtudiantDetailPage implements OnInit {
       next: (etudiant) => {
         this.etudiant.set(etudiant);
         this.chargerDossier(id);
+        this.chargerAdhesionsClub(id);
       },
       error: (error: unknown) => {
         this.loading.set(false);
         this.error.set(messageErreur(error));
+      }
+    });
+  }
+
+  protected chargerAdhesionsClub(id: number): void {
+    this.adhesionsClubLoading.set(true);
+    this.adhesionsClubError.set(null);
+    this.studentApi.adhesionsClubAcceptees(id).subscribe({
+      next: (events) => {
+        this.adhesionsClub.set(events);
+        this.adhesionsClubLoading.set(false);
+      },
+      error: (error: unknown) => {
+        this.adhesionsClubLoading.set(false);
+        this.adhesionsClubError.set(messageErreur(error));
       }
     });
   }

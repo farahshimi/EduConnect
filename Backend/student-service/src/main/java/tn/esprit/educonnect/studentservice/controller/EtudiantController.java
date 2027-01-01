@@ -10,9 +10,11 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.educonnect.studentservice.dto.EtudiantExamensResponse;
+import tn.esprit.educonnect.studentservice.entity.AdhesionAcceptee;
 import tn.esprit.educonnect.studentservice.entity.Etudiant;
 import tn.esprit.educonnect.studentservice.service.EtudiantExamensService;
 import tn.esprit.educonnect.studentservice.service.EtudiantService;
+import tn.esprit.educonnect.studentservice.service.AdhesionAccepteeService;
 
 import java.util.List;
 
@@ -23,6 +25,7 @@ public class EtudiantController {
 
     private final EtudiantService service;
     private final EtudiantExamensService examensService;
+    private final AdhesionAccepteeService adhesionAccepteeService;
 
     // READ : Liste des étudiants
     @GetMapping
@@ -51,6 +54,15 @@ public class EtudiantController {
             @RequestHeader(HttpHeaders.AUTHORIZATION) String authorization
     ) {
         return examensService.getExamens(id, authorization);
+    }
+
+    @GetMapping("/{id}/adhesions-club")
+    @Operation(
+            summary = "Lister les adhésions club acceptées reçues par RabbitMQ",
+            description = "Retourne les événements adhesion.acceptee consommés de manière asynchrone depuis Club Service."
+    )
+    public List<AdhesionAcceptee> getAdhesionsClub(@PathVariable Long id) {
+        return adhesionAccepteeService.getByEtudiant(id);
     }
 
     // CREATE : Ajouter un étudiant
